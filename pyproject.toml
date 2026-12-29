@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ceva-toolkit"
-version = "0.1.0"
+version = "0.2.0"
 description = "Offline CEVA-XC kernel development, simulation and profiling for Sparrow2"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -23,9 +23,9 @@ package-dir = {"ceva_toolkit._vendor" = "vendor"}
 include-package-data = false
 
 [tool.setuptools.package-data]
-ceva_toolkit = ["*.html", "data/*.json", "data/*.html"]
+ceva_toolkit = ["*.html", "*.sql", "data/*.json", "data/*.html"]
 "ceva_toolkit._vendor" = [
   "openofdm/dsp/*.py", "openofdm/NOTICE", "openofdm/THIRD-PARTY-NOTICES",
   "ceva24/*.py", "ceva24/NOTICE", "ceva24/*.md", "ceva24/LICENSE*",
-  "ceva24/THIRD-PARTY-NOTICES", "cevax/*.py", "cevax/LICENSE"
+  "ceva24/THIRD-PARTY-NOTICES", "cevax/*.py", "cevax/LICENSE", "examples/vector/*.s"
 ]

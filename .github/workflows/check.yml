@@ -30,3 +30,6 @@ jobs:
       - run: python -m pip install .
       - run: ceva verify examples/iq.s examples/iq_serial.s --input examples/iq.json
       - run: ceva benchmark
+      - run: ceva hardware simulate --db ci.sqlite --html ci-report.html
+      - run: ceva hardware report --db ci.sqlite
+      - run: ceva hardware isa1 --out ci-isa1

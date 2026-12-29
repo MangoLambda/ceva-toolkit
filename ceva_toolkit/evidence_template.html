@@ -1,0 +1,415 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Conformance evidence · CEVA Toolkit</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#132b37;--soft:#536977;--stroke:#d5e1e5;--bg:#f1f5f6;--sea:#00675f;--pale:#dcf5ec;--rust:#9c381c;--peach:#ffede4;--mono:Consolas,ui-monospace,monospace}
+body{margin:0;font:14px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+header{background:var(--ink);color:white}
+header>div,main,footer{max-width:1480px;margin:auto;padding:18px clamp(12px,3vw,46px)}
+.row,footer,header>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+header b,.eyebrow{font:700 12px var(--mono);color:#96f1d3;letter-spacing:.11em;text-transform:uppercase}
+h1,h2,h3,p,pre{margin:0}h1{font-size:clamp(22px,2.6vw,29px);line-height:1.2}h2{font-size:18px;letter-spacing:-.02em}h3{font-size:14px}
+code,pre{font:13px/1.5 var(--mono)}
+header details{width:min(100%,326px);font:12px/1.5 var(--mono);color:#c8dce0}header summary{text-align:right}
+small,footer,.quiet,label{font-size:12px;color:var(--soft)}
+button,input,select{font:inherit;background:white;color:var(--ink);border:1px solid #b6c9d0;border-radius:6px;padding:6px 10px;min-width:0;max-width:100%;min-height:36px}
+button,select,summary{cursor:pointer}
+button:hover:not(:disabled){border-color:var(--sea);background:#edf9f5}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #e7a51b;outline-offset:2px}
+#origins{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.origin{padding:12px 16px;text-align:left;display:flex;flex-direction:column;align-items:stretch;gap:2px;border:1px solid var(--stroke);border-radius:10px}
+.origin strong{display:flex;align-items:center;gap:8px}
+.origin strong::before{content:"";height:9px;width:9px;border-radius:2px;background:var(--tone)}
+.origin[aria-pressed=true]{border-color:var(--tone);box-shadow:inset 0 -3px var(--tone)}
+.origin b{font:600 25px/1.2 var(--mono);letter-spacing:-.05em}
+#scope{margin:10px 0 16px;padding:9px 14px;background:#e3ebee;border-radius:6px;color:#35505e;font-size:13px}
+#scope strong{color:var(--ink)}
+#references{padding:10px 14px;background:#fff;border:1px solid var(--stroke);border-radius:8px;margin-bottom:12px}
+#references summary{font-weight:650}#references summary small{margin-left:6px;font-weight:400}
+#references p{margin-top:8px}#references .toolbar{margin:10px 0;grid-template-columns:1.5fr 1fr 1fr auto}
+#refPanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;border-top:1px solid var(--stroke);padding-top:12px}
+#refDetail code{display:block;margin:4px 0}#refDetail pre{margin:6px 0}
+#refOutput{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px}
+#refOutput code{background:var(--bg);padding:5px 6px;border-radius:4px;font-size:12px;text-align:center}
+#refOutput code b{font-weight:400;color:var(--soft);margin-right:6px}
+#refTiming{display:flex;gap:6px;flex-wrap:wrap;padding:6px 0 0}
+#refTiming span{padding:4px 8px;background:var(--bg);font-size:12px;border-radius:4px}
+#refTiming span.padding{background:#fff1dd;color:#794710}
+#references a{color:var(--sea);text-underline-offset:3px;margin-right:14px}
+#references .row label{flex:1}
+@media(max-width:1000px){#refPanel{grid-template-columns:1fr}#references .toolbar{grid-template-columns:1fr 1fr}}
+@media(max-width:630px){#refOutput{grid-template-columns:repeat(2,minmax(0,1fr))}#references .toolbar{grid-template-columns:1fr}#refPager label{flex:1 0 100%}}
+.toolbar{display:grid;grid-template-columns:minmax(180px,1.6fr) repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:end;margin:0 0 14px}
+label{display:grid;gap:4px;min-width:0;font-weight:600}
+label input,label select{font-size:13px;font-weight:400;width:100%}
+.workspace{display:grid;grid-template-columns:minmax(315px,1fr) minmax(475px,1.35fr);gap:14px;align-items:start}
+section,aside{min-width:0;background:white;border:1px solid var(--stroke);border-radius:10px;padding:16px}
+#records{display:grid;margin:10px -16px}
+.record{display:grid;grid-template-columns:minmax(0,1fr) auto;text-align:left;padding:11px 16px;border:0;border-top:1px solid var(--stroke);border-radius:0;gap:3px 8px;align-items:center}
+.record[aria-current=true]{background:#ecf8f4;box-shadow:inset 4px 0 var(--sea)}
+.record b{font:600 14px var(--mono)}
+.record small,.record code{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.record code{color:var(--soft);grid-column:1/-1;font-size:12px}
+.record .status{justify-self:end}
+.record .origin-name{font-size:12px;text-align:right;font-weight:600}
+.origin-name{color:var(--tone,var(--soft))}
+.status{display:inline-block;text-align:center;font-size:12px;font-weight:600;padding:2px 7px;border-radius:5px}
+.pass{color:var(--sea);background:var(--pale)}.fail{color:var(--rust);background:var(--peach)}.pending{color:var(--soft);background:var(--bg)}
+#paging{border-top:1px solid var(--stroke);padding-top:12px}
+#detail{position:sticky;top:8px}
+.eyebrow{color:var(--soft)}
+#identity{display:block;color:var(--soft);margin:4px 0 10px}
+#run{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;margin:8px 0}
+#run code{font-size:12px;grid-column:1/-1}
+#view{padding-top:12px;margin-top:12px;border-top:1px solid var(--stroke)}
+.format{display:grid;grid-template-columns:1fr 1.3fr auto;gap:10px;align-items:end}
+#differentOnly{display:flex;gap:4px;align-items:center;min-height:36px}
+input[type=checkbox]{width:16px;height:16px;min-height:0;accent-color:var(--sea);cursor:pointer}
+#strip{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;margin:10px 0}
+#strip span{display:grid;text-align:center;place-content:center;font:600 12px/24px var(--mono);border-radius:4px;letter-spacing:-.04em}
+#strip .fail{border-bottom:3px solid var(--rust)}
+#strip .spot{outline:2px solid var(--ink)}
+#values{width:100%;border-collapse:collapse;table-layout:fixed;text-align:right;font:13px/1.5 var(--mono)}
+#values th,#values td{padding:4px;border-bottom:1px solid #e7eeef}
+#values th:first-child{text-align:left;width:13%}#values th:last-child{width:23%}
+#values thead{color:var(--soft);font:600 12px system-ui,sans-serif}
+#values tr:nth-child(9){border-top:2px solid #c3d3d8}
+#values tr.spot{box-shadow:inset 3px 0 var(--rust)}
+#values tr.spot th{padding-left:8px}
+#values td:last-child{font-size:12px}
+#values tbody th{font-weight:400}
+#caseSource{margin-top:14px}#caseSource summary{font-weight:600}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 12px;border-radius:6px;background:var(--ink);color:#d4feee;margin-top:8px}
+#reset{color:var(--sea)}#empty{padding:16px 0}
+#legend{padding-top:8px}
+#return{display:none}footer{align-items:start}footer p{max-width:90ch}footer a{color:var(--sea)}
+[hidden]{display:none!important}
+@media(max-width:1000px){.toolbar{grid-template-columns:repeat(3,minmax(0,1fr))}.origin{padding:12px}.record{padding:10px 12px}.format{gap:6px}}
+@media(max-width:865px){.workspace{grid-template-columns:minmax(0,1fr)}#detail{position:static}#return{display:block}#records{max-height:38vh;overflow:auto}header summary{text-align:left}header details{width:auto;max-width:100%}.format{gap:10px}}
+@media(max-width:630px){#origins{grid-template-columns:1fr 1fr}.toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}#scope{padding:8px 10px}.origin{padding:10px}.origin b{font-size:22px}section,aside{padding:12px}#records{margin-inline:-12px}.format{grid-template-columns:1fr 1.4fr;gap:4px 8px}#differentOnly{grid-column:1/-1}#values{font-size:12px}#values th,#values td{padding:5px 2px}#strip{grid-template-columns:repeat(8,1fr)}#strip span{font-size:12px}#values td:last-child{font-size:11px}header details{width:100%}.toolbar label:first-child{grid-column:1/-1}#reset{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><div>
+ <div><b>CEVA Toolkit</b><h1>Conformance evidence</h1></div>
+ <details><summary id="digest"></summary><span id="fullDigest"></span></details>
+</div></header>
+<main>
+<noscript>This offline report needs JavaScript to sort cases and compare lanes.</noscript>
+<nav id="origins" aria-label="Filter by evidence source"></nav>
+<p id="scope"></p>
+<details id="references" hidden>
+ <summary>Published E420Z results <small id="refSummary"></small></summary>
+ <p class="quiet">These are the original authors’ expected outputs. They are separate from this suite’s observations. Source links open GitHub.</p>
+ <div class="toolbar" role="search" aria-label="Filter published examples">
+  <label>Search public results<input type="search" id="refSearch" placeholder="Example, operation, note or hex word"></label>
+  <label>Instruction<select id="refInstruction"></select></label>
+  <label>Evidence<select id="refKind"><option value="">All reports</option><option value="vector">Vector</option><option value="mode">Mode</option><option value="timing">Timing</option><option value="padding">Timing with padding</option><option value="timing-control">Timing control</option></select></label>
+  <button id="refReset">Clear</button>
+ </div>
+ <div class="row" id="refPager">
+  <label>Output block<select id="refBlock"></select></label>
+  <small id="refCount" role="status"></small>
+  <button id="refPrevious" aria-label="Previous published block">Previous</button>
+  <button id="refNext" aria-label="Next published block">Next</button>
+ </div>
+ <div id="refPanel">
+  <div id="refDetail">
+   <h3 id="refTitle"></h3><pre id="refOperation"></pre>
+   <div id="refTiming"></div><p id="refNotes"></p>
+   <p><a id="refSource" target="_blank" rel="noopener noreferrer">View source</a><a id="refCitation" target="_blank" rel="noopener noreferrer">Read report</a></p>
+  </div>
+  <div><h3 id="refAddress"></h3><div id="refOutput"></div></div>
+ </div>
+</details>
+<div class="toolbar" role="search" aria-label="Filter cases">
+ <label>Search<input id="search" type="search" autocomplete="off" placeholder="Case, profile, code or session"></label>
+ <label>Instruction<select id="instruction"></select></label>
+ <label>Session<select id="session"></select></label>
+ <label>Result<select id="result"><option value="">All results</option><option value="fail">Mismatch</option><option value="pass">Match</option><option value="pending">Unobserved</option></select></label>
+ <label>Mismatch at<select id="lane"></select></label>
+ <button id="reset">Reset filters</button>
+</div>
+<div class="workspace">
+<section aria-label="Test cases" id="list">
+ <div class="row"><h2>Cases</h2><small id="count" role="status"></small></div>
+ <div id="records"></div>
+ <nav class="row" id="paging" aria-label="Result pages">
+  <button id="previous">Previous</button><span id="page" class="quiet"></span><button id="next">Next</button>
+ </nav>
+</section>
+<aside id="detail" aria-label="Selected observation" tabindex="-1">
+ <p id="empty" hidden>Nothing selected. Try clearing a filter.</p>
+ <div id="inspection">
+  <div class="row"><span id="kind" class="eyebrow"></span><button id="return">Back to cases</button></div>
+  <h2 id="title"></h2><code id="identity"></code>
+  <div id="run">
+   <b id="origin" class="origin-name"></b><span id="status" class="status"></span>
+   <code id="runId"></code>
+  </div>
+  <div id="view">
+   <div class="format">
+    <label>Output register<select id="register"></select></label>
+    <label>Word format<select id="format"><option value="hex">Hexadecimal</option><option value="pair">Signed high, low</option><option value="unsigned">Unsigned 32-bit</option></select></label>
+    <label id="differentOnly"><input type="checkbox" id="only">Differences only</label>
+   </div>
+   <div id="strip" aria-hidden="true"></div>
+   <table id="values" aria-label="Expected and observed output by lane">
+    <thead><tr><th scope="col">Lane</th><th scope="col">Expected</th><th scope="col">Observed</th><th scope="col">Result</th></tr></thead>
+    <tbody></tbody>
+   </table>
+   <p class="quiet" id="legend" role="status"></p>
+  </div>
+  <details id="caseSource"><summary>Test source</summary><pre id="source"></pre></details>
+ </div>
+</aside>
+</div>
+</main>
+<footer><p>Comparisons use all 32 bits of each word. A match applies only to the displayed inputs, output registers and session. The database supplies provenance. This report cannot attest hardware identity or certify timing.</p><span>CEVA Toolkit · toolya — https://toolya.dev</span></footer>
+<script type="application/json" id="evidence">__EVIDENCE__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), txt=(id,value)=>{$(id).textContent=value};
+const {suite,cases,sessions,published=[],recovery_pending=false}=JSON.parse($("evidence").textContent);
+const byId=new Map(cases.map(c=>[c.id,c]));
+const labels={all:"All sources",hardware:"Hardware",simulator:"Simulator",mock:"Mock",reported:"ISA1 reports",pending:"No observation"};
+const colors={all:"#132b37",hardware:"#00675f",simulator:"#335b99",mock:"#74408a",reported:"#975021",pending:"#526876"};
+const resultName={pending:"Unobserved",fail:"Mismatch",pass:"Match"};
+const order={fail:0,pending:1,pass:2};
+const num=n=>n.toLocaleString("en-US");
+const plural=(n,word)=>num(n)+" "+word+(n===1?"":"s");
+const narrow=()=>matchMedia("(max-width:865px)").matches;
+const laneIndices=Array.from({length:16},(_,i)=>i);
+function element(tag,text,cls=""){
+ const n=document.createElement(tag);
+ n.textContent=text;
+ n.className=cls;
+ return n;
+}
+function tone(el,origin){el.style.setProperty("--tone",colors[origin]);return el}
+function options(id,values){
+ $(id).replaceChildren(...values.map(([value,label])=>new Option(label,value)));
+}
+const hex=n=>n.toString(16).toUpperCase().padStart(8,"0");
+const hasPadding=x=>x.kind==="timing"&&x.packed_distance!==x.source_distance;
+function references(){
+ if(!published.length)return;
+ $("references").hidden=false;
+ const examples=new Set(published.map(r=>r.inputs.example));
+ txt("refSummary",plural(published.length,"output block")+" · "+plural(examples.size,"program"));
+ options("refInstruction",[["","All instructions"],...[...new Set(published.map(r=>r.instruction))].sort().map(k=>[k,k])]);
+ let chosen=[];
+ function block(index){
+  $("refBlock").selectedIndex=index;
+  $("refBlock").disabled=!chosen.length;
+  $("refPrevious").disabled=index<=0;
+  $("refNext").disabled=index>=chosen.length-1;
+  $("refPanel").hidden=!chosen.length;
+  txt("refCount",chosen.length?(index+1)+" / "+chosen.length:"No matching blocks");
+  if(!chosen.length)return;
+  const row=chosen[index], x=row.inputs;
+  txt("refTitle",row.instruction+" · "+x.kind+(x.section?" · "+x.section:""));
+  txt("refOperation",x.operation+(x.consumer?"\n→ "+x.consumer:""));
+  const metrics=$("refTiming");metrics.replaceChildren();
+  if(x.kind==="timing"){
+   metrics.append(element("span","Written gap "+x.source_distance),
+    element("span","Packed gap "+x.packed_distance,hasPadding(x)?"padding":""),
+    element("span","Reported minimum "+x.reported_minimum),element("small","Distances in packets"));
+  }else if(x.kind==="mode"){
+   metrics.append(element("span","vps0 = "+x.vps0),element("span","vmsn0 = "+x.vmsn0),
+    element("span",x.reported_right_shift===null?"Zero result on this input":"Reported shift right "+x.reported_right_shift));
+  }
+  txt("refNotes",row.notes);
+  $("refSource").href=row.source;
+  $("refCitation").hidden=!x.report;
+  if(x.report)$("refCitation").href=x.report;
+  else $("refCitation").removeAttribute("href");
+  txt("refAddress","Reported output · "+x.result_address);
+  $("refOutput").replaceChildren(...row.outputs.map((n,i)=>{
+   const cell=element("code",hex(n));cell.prepend(element("b",String(i).padStart(2,"0")));
+   return cell;
+  }));
+ }
+ function select(){
+  const term=$("refSearch").value.trim().toLowerCase(), kind=$("refKind").value, op=$("refInstruction").value;
+  chosen=published.filter(r=>(!op||r.instruction===op)&&
+   (!kind||(kind==="padding"?hasPadding(r.inputs):r.inputs.kind===kind))&&
+   [r.id,r.instruction,r.inputs.operation,r.inputs.consumer,r.inputs.section,r.notes,...r.outputs.map(hex)].join(" ").toLowerCase().includes(term));
+  options("refBlock",chosen.map((r,i)=>[i,r.inputs.example+" · "+r.inputs.result_address+" · "+r.instruction]));
+  block(0);
+ }
+ $("refBlock").onchange=()=>block($("refBlock").selectedIndex);
+ $("refPrevious").onclick=()=>block($("refBlock").selectedIndex-1);
+ $("refNext").onclick=()=>block($("refBlock").selectedIndex+1);
+ $("refSearch").oninput=select;$("refInstruction").onchange=$("refKind").onchange=select;
+ $("refReset").onclick=()=>{
+  for(const id of ["refSearch","refInstruction","refKind"])$(id).value="";
+  select();
+ };
+ select();
+}
+function entry(c,s,o){
+ const changed=[];
+ if(o&&!o.match){
+  for(const [reg,expected] of Object.entries(c.expected)){
+   for(const i of laneIndices)if(expected[i]!==o.actual[reg][i])changed.push([reg,i]);
+  }
+ }
+ const state=o?(o.match?"pass":"fail"):"pending";
+ const fields=[c.id,c.instruction,c.kind,c.source,s?.id,s?.profile,s?.origin];
+ return {c,s,o,state,changed,key:fields.join(" ").toLowerCase()};
+}
+const records=sessions.flatMap(s=>s.observations.map(o=>entry(byId.get(o.id),s,o)));
+const origins=["all","hardware","simulator","reported","mock"];
+const matches=(s,origin)=>origin==="all"||s.origin===origin;
+let origin="all",active=null,filtered=[],page=0;
+const perPage=9;
+function changeOrigin(value){
+ origin=value;
+ for(const button of $("origins").children)button.setAttribute("aria-pressed",String(button.dataset.origin===origin));
+ const eligible=sessions.filter(s=>matches(s,origin));
+ options("session",[["","All sessions"],...eligible.map(s=>[s.id,labels[s.origin]+" · "+s.profile+" · "+s.id])]);
+ filter();
+}
+function init(){
+ txt("digest","Suite SHA-256 · "+suite.slice(0,12)+"…");
+ txt("fullDigest",suite);
+ for(const key of origins){
+  const rows=records.filter(r=>matches(r.s,key));
+  const hits=new Set(rows.map(r=>r.c.id)).size;
+  const count=sessions.filter(s=>matches(s,key)).length;
+  const btn=tone(element("button","","origin"),key);
+  btn.dataset.origin=key;
+  btn.append(element("strong",labels[key]),element("b",num(rows.length)),
+    element("small",plural(count,"session")+" · "+hits+"/"+cases.length+" cases"));
+  btn.onclick=()=>changeOrigin(key);
+  $("origins").append(btn);
+ }
+ const hardware=records.filter(r=>r.s.origin==="hardware");
+ const headline=hardware.length ? plural(hardware.length,"hardware observation")+" · "+num(hardware.filter(r=>!r.o.match).length)+" mismatched." : "No hardware observations.";
+ if(recovery_pending)$("scope").append(element("strong","Recovery unconfirmed. Stop testing and verify device state. "));
+ $("scope").append(element("strong",headline)," Counts show observations across all sessions. Imported ISA1 reports, simulator and mock results stay separate from monitor-reported hardware.");
+ options("instruction",[["","All instructions"],...[...new Set(cases.map(c=>c.instruction))].sort().map(k=>[k,k])]);
+ options("lane",[["","Any lane"],...laneIndices.map(i=>[String(i),"Lane "+i])]);
+ changeOrigin("all");
+}
+function filter(){
+ const query=$("search").value.trim().toLowerCase();
+ const pick=$("session").value, lane=$("lane").value;
+ const observed=records.filter(r=>matches(r.s,origin)&&(!pick||r.s.id===pick));
+ const ids=new Set(observed.map(r=>r.c.id));
+ const pending=cases.filter(c=>!ids.has(c.id)).map(c=>entry(c,null,null));
+ filtered=observed.concat(pending).filter(r=>
+   (!$("instruction").value||r.c.instruction===$("instruction").value)&&
+   (!$("result").value||r.state===$("result").value)&&
+   (!query||r.key.includes(query))&&
+   (!lane||r.changed.some(([reg,i])=>i===Number(lane))));
+ filtered.sort((a,b)=>order[a.state]-order[b.state]||
+  origins.indexOf(a.s?.origin)-origins.indexOf(b.s?.origin)||
+  a.c.instruction.localeCompare(b.c.instruction)||a.c.id.localeCompare(b.c.id));
+ const hits=filtered.filter(r=>r.o).length;
+ txt("count",plural(hits,"observation")+" · "+num(filtered.length-hits)+" unobserved");
+ listPage(0);
+}
+function listPage(n){
+ page=n;
+ const pages=Math.ceil(filtered.length/perPage);
+ $("previous").disabled=page===0;
+ $("next").disabled=page+1>=pages;
+ txt("page",pages?"Page "+(page+1)+" / "+pages:"No results");
+ $("records").replaceChildren();
+ filtered.slice(page*perPage,(page+1)*perPage).forEach((r,i)=>{
+  const btn=element("button","","record"), origin=r.s?.origin||"pending";
+  btn.setAttribute("aria-controls","detail");
+  btn.append(element("b",r.c.instruction),element("span",resultName[r.state],"status "+r.state),
+    element("small",r.c.id),tone(element("span",labels[origin],"origin-name"),origin));
+  const note=r.s?r.s.profile+" · "+r.s.id:"No data for the selected source";
+  btn.append(element("code",note));
+  btn.title=r.c.id+" · "+note;
+  btn.onclick=()=>{
+   inspect(i);
+   if(narrow()){$("detail").focus({preventScroll:true});$("detail").scrollIntoView({block:"start"})}
+  };
+  $("records").append(btn);
+ });
+ $("records").scrollTop=0;
+ inspect(0);
+}
+function inspect(index){
+ active=filtered[page*perPage+index];
+ $("empty").hidden=Boolean(active);
+ $("inspection").hidden=!active;
+ if(!active)return;
+ Array.from($("records").children).forEach((b,i)=>b.setAttribute("aria-current",String(i===index)));
+ const {c,s,state,changed}=active;
+ txt("kind",c.kind);txt("title",c.instruction);txt("identity",c.id);
+ const provenance=s?.origin||"pending";
+ tone($("origin"),provenance);
+ txt("origin",labels[provenance]+(s?" · "+s.profile:""));
+ txt("runId",s?"Session "+s.id:"Only expected values are available for this selection.");
+ txt("status",resultName[state]);
+ $("status").className="status "+state;
+ txt("source",c.source);$("caseSource").hidden=!c.source.trim();
+ options("register",Object.keys(c.expected).map(name=>{
+  const count=changed.filter(([reg])=>reg===name).length;
+  return [name,name+(count?" · "+plural(count,"difference"):"")];
+ }));
+ const lane=$("lane").value;
+ const first=changed.find(([reg,i])=>!lane||Number(lane)===i);
+ if(first)$("register").value=first[0];
+ $("only").checked=false;
+ compare();
+}
+function word(n){
+ if($("format").value==="pair")return (n>>16)+", "+(n<<16>>16);
+ if($("format").value==="unsigned")return String(n);
+ return hex(n);
+}
+function compare(){
+ if(!active)return;
+ const {c,o}=active,key=$("register").value;
+ const a=c.expected[key], b=o?.actual[key];
+ const body=$("values").tBodies[0];
+ body.replaceChildren();$("strip").replaceChildren();
+ let differences=0;
+ $("only").disabled=!b;
+ for(const i of laneIndices){
+  const state=!b?"pending":a[i]===b[i]?"pass":"fail";
+  const spot=$("lane").value===String(i);
+  if(state==="fail")differences++;
+  const marker=element("span",i,state+(spot?" spot":""));
+  marker.title="Lane "+i+" · "+resultName[state];
+  $("strip").append(marker);
+  if($("only").checked&&state!=="fail")continue;
+  const tr=element("tr","",(state==="fail"?"fail":"")+(spot?" spot":""));
+  const th=element("th",i);th.scope="row";
+  tr.append(th,element("td",word(a[i])),element("td",b?word(b[i]):"—"),element("td",b?resultName[state]:"—"));
+  body.append(tr);
+ }
+ txt("legend",b?num(differences)+" of 16 lanes differ in "+key+". "+plural(active.changed.length,"differing word")+" across all outputs.":"Expected only. No observation was recorded.");
+}
+$("search").oninput=filter;
+$("instruction").onchange=$("session").onchange=filter;
+$("result").onchange=()=>{if($("result").value!=="fail")$("lane").value="";filter()};
+$("lane").onchange=()=>{if($("lane").value)$("result").value="fail";filter()};
+$("register").onchange=$("only").onchange=$("format").onchange=compare;
+$("previous").onclick=()=>listPage(page-1);
+$("next").onclick=()=>listPage(page+1);
+$("return").onclick=()=>$("records").querySelector('[aria-current="true"]')?.focus();
+$("reset").onclick=()=>{
+ for(const id of ["result","instruction","search","lane"])$(id).value="";
+ $("format").value="hex";
+ changeOrigin("all");
+};
+init();
+references();
+</script>
+</body>
+</html>

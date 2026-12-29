@@ -26,6 +26,18 @@ halt
 
 Open `iq.html` locally. Select the middle packet to inspect its VA multiply and VB addition. Try the [two-tap difference](examples/filter.s) next to see two parallel vector loads feeding an arithmetic operation.
 
+## Compare predicted and observed arithmetic
+
+Open the [evidence dashboard](docs/evidence.html) locally or [download the example database and dashboard](https://github.com/MangoLambda/ceva-toolkit/releases/tag/v0.2.0). The example contains **60 simulations, 76 published result blocks and zero new hardware observations**.
+
+```sh
+python -m ceva_toolkit hardware plan
+python -m ceva_toolkit hardware simulate --db local.sqlite --html bench.html
+python -m ceva_toolkit hardware isa1 --out isa1-copies
+```
+
+These commands run offline. The last one writes seven separate arithmetic modules to a new directory. It leaves existing FM and sync code alone. The [bench guide](docs/hardware.md) covers importing ISA1 reports, the optional RAM-only monitor interface and recovery checks. See the [arithmetic vectors](docs/vectors.md) for the predictions and [published evidence](docs/published.md) for prior results.
+
 ## Use the tools
 
 ```sh
@@ -54,7 +66,7 @@ The HTML files are self-contained. Download them or open them in a clone. GitHub
 
 A known encoding, a working simulator path and a measured hardware result are separate claims. The toolkit preserves that distinction. Unknown instructions remain visible. The strict runner rejects several operations whose effects the upstream simulator omits. Timing rules can disagree across revisions and processors. **Packet counts do not establish elapsed microseconds.** The profiler proposes changes for review. It leaves program rewriting to the developer.
 
-This release targets offline kernel development. There is no deployment command. No original DJI firmware, decrypted image, program dump or recorded IQ is in this repository. The [findings](findings/n3/README.md) include instruction patterns, addresses, analytical data and original research. The two optional tests that need an external image skip when their inputs are absent.
+The optional attended bench requires a separate, independently reviewed monitor. No device loader, original DJI firmware, decrypted image, program dump or recorded IQ is in this repository. The [findings](findings/n3/README.md) include instruction patterns, addresses, analytical data and original research. The two optional tests that need an external image skip when their inputs are absent.
 
 ## Reproduce and contribute
 

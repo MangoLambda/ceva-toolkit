@@ -31,6 +31,8 @@ def parser():
     p = argparse.ArgumentParser(prog="ceva", description="Offline Sparrow2 CEVA-XC development tools")
     p.add_argument("--version", action="version", version=f"CEVA Toolkit {__version__} · toolya — https://toolya.dev")
     sub = p.add_subparsers(dest="cmd", required=True)
+    from .hardware import add_commands
+    add_commands(sub)
     doc = sub.add_parser("docs", help="search instruction evidence or generate the reference")
     doc.add_argument("query", nargs="?", default="")
     doc.add_argument("--html", type=Path, help="write complete searchable reference")
@@ -101,6 +103,9 @@ def benchmark(args):
 
 
 def execute(a):
+    if a.cmd == "hardware":
+        from .hardware import execute as hardware_command
+        return hardware_command(a)
     paths = [getattr(a, key, None) for key in ("program", "input", "output", "html", "json", "trace")]
     paths = [p.resolve() for p in paths if isinstance(p, Path)]
     if len(set(paths)) != len(paths):
@@ -179,8 +184,7 @@ def main(argv=None):
         return 2
     a = parser().parse_args(argv)
     try:
-        execute(a)
+        return execute(a) or 0
     except (OSError, ValueError, KeyError, IndexError, TypeError, OverflowError, sim.SimError, AssertionError) as exc:
         print(f"ceva: {exc}", file=sys.stderr)
         return 1
-    return 0
