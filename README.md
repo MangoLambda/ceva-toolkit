@@ -33,10 +33,13 @@ Open the [evidence dashboard](docs/evidence.html) locally or [download the examp
 ```sh
 python -m ceva_toolkit hardware plan
 python -m ceva_toolkit hardware simulate --db local.sqlite --html bench.html
+python -m ceva_toolkit hardware rehearse --db local.sqlite --html rehearsal.html
 python -m ceva_toolkit hardware isa1 --out isa1-copies
 ```
 
-These commands run offline. The last one writes seven separate arithmetic modules to a new directory. It leaves existing FM and sync code alone. The [bench guide](docs/hardware.md) covers importing ISA1 reports, the optional RAM-only monitor interface and recovery checks. See the [arithmetic vectors](docs/vectors.md) for the predictions and [published evidence](docs/published.md) for prior results.
+These commands run offline. Rehearsal exercises the loopback monitor and records a mock session. The last command writes seven separate arithmetic modules to a new directory. It leaves existing FM and sync code alone. The [bench guide](docs/hardware.md) covers importing ISA1 reports, the RAM-only monitor and recovery checks. See the [arithmetic vectors](docs/vectors.md) for the predictions and [published evidence](docs/published.md) for prior results.
+
+**Physical bench integration** requires a trusted fixture with the fixed tests already resident. The [Python monitor](ceva_toolkit/bench_server.py) and [portable C controller](bench/README.md) implement the session, execution, readback and cleanup protocol. The N3-specific hardware callbacks and independent watchdog are still required. The serial link is a toolkit interface for a lab fixture. No stock N3 serial support is assumed.
 
 ## Use the tools
 
@@ -66,12 +69,13 @@ The HTML files are self-contained. Download them or open them in a clone. GitHub
 
 A known encoding, a working simulator path and a measured hardware result are separate claims. The toolkit preserves that distinction. Unknown instructions remain visible. The strict runner rejects several operations whose effects the upstream simulator omits. Timing rules can disagree across revisions and processors. **Packet counts do not establish elapsed microseconds.** The profiler proposes changes for review. It leaves program rewriting to the developer.
 
-The optional attended bench requires a separate, independently reviewed monitor. No device loader, original DJI firmware, decrypted image, program dump or recorded IQ is in this repository. The [findings](findings/n3/README.md) include instruction patterns, addresses, analytical data and original research. The two optional tests that need an external image skip when their inputs are absent.
+No device loader, original DJI firmware, decrypted image, program dump or recorded IQ is in this repository. The [findings](findings/n3/README.md) include instruction patterns, addresses, analytical data and original research. The two optional research tests that need an external image skip when their inputs are absent.
 
 ## Reproduce and contribute
 
 ```sh
 python scripts/check_sources.py
+python scripts/bench_tables.py --check
 python scripts/public_atlas.py --check
 python -m unittest discover -s tests
 python -m unittest discover -s research

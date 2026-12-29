@@ -87,12 +87,27 @@ def verify_index(db):
            "published evidence differs from the cited source snapshot")
 
 
+def _recovery_pending(db):
+    # Every hardware attempt in this ledger shares the same physical bench,
+    # including attempts from older suite revisions and other providers.
+    return db.execute("SELECT 1 FROM attempts WHERE origin='hardware'"
+                      " AND state IN ('in_progress','uncertain') LIMIT 1").fetchone() is not None
+
+
 def reserve(db, run_id, origin, provider):
     _check(re.fullmatch("[0-9a-f]{32}", run_id) and run_id != "0"*32, "invalid session id")
     _check(re.fullmatch("[0-9a-f]{64}", provider), "expected provider SHA-256")
+    _check(not db.in_transaction, "reservation requires a separate transaction")
+    suite = manifest()["suite"]
     with db:
+        # Serialize the final check with insertion even in older ledgers
+        # without the partial index. Release the DB lock before any I/O
+        # with a monitor. The committed row persists across disconnects.
+        db.execute("BEGIN IMMEDIATE")
+        if origin == "hardware":
+            _check(not _recovery_pending(db), "previous hardware recovery unverified")
         db.execute("INSERT INTO attempts VALUES(?,?,?,?,?,?)",
-                   (run_id, manifest()["suite"], now(), origin, provider, "in_progress"))
+                   (run_id, suite, now(), origin, provider, "in_progress"))
 
 
 def abort(db, run_id, *, recovered):
@@ -186,12 +201,20 @@ def commit(db, run_id, measurements, receipts):
         rows = list(_compare(plan, measurements, info[0]))
         ended = now()
         checksum = _record_hash(run_id, *info, ended, plan, rows, receipts)
+        # Validation can take place while another connection records an
+        # abort. Claim the same still-active attempt in a single write.
+        # Roll back the transition as well if either insert fails.
+        if not db.in_transaction:
+            db.execute("BEGIN IMMEDIATE")
+        changed = db.execute("UPDATE attempts SET state='complete' WHERE id=? AND suite=?"
+                             " AND state='in_progress' AND origin=? AND provider_digest=? AND started_utc=?",
+                             (run_id, plan["suite"], *info))
+        _check(changed.rowcount == 1, "missing, completed or stale session")
         db.execute("INSERT INTO sessions VALUES(?,?,?,?,?)",
                    (run_id, plan["suite"], ended, canonical(receipts), checksum))
         db.executemany("INSERT INTO observations VALUES(?,?,?,?,?,?)",
                        ((run_id, plan["suite"], ident, canonical(obs), count, canonical(diff))
                         for ident, obs, count, diff in rows))
-        db.execute("UPDATE attempts SET state='complete' WHERE id=?", (run_id,))
     return dict(session=run_id, origin=info[0], cases=len(rows),
                 mismatches=sum(count > 0 for _, _, count, _ in rows),
                 differing_words=sum(count for _, _, count, _ in rows))
@@ -222,7 +245,6 @@ def report(db):
                              receipts=receipts, record_digest=checksum))
     sessions.extend(_imports(db, plan))
     return dict(schema=1, suite=plan["suite"], cases=plan["cases"], sessions=sessions,
-                recovery_pending=bool(db.execute("SELECT 1 FROM attempts WHERE origin='hardware'"
-                                                 " AND state IN ('in_progress','uncertain')").fetchone()),
+                recovery_pending=_recovery_pending(db),
                 published=published.rows(), attempts=dict(db.execute(
                     "SELECT state,count(*) FROM attempts WHERE suite=? GROUP BY state", (plan["suite"],))))

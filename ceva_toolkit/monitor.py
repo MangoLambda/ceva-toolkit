@@ -146,9 +146,12 @@ def _request(peer, context, receipts, op, **extra):
     return result
 
 
-def _collect(db, peer, origin, provider, transport_id, *, check_link=None):
+def _collect(db, peer, origin, provider, transport_id, *, check_link=None, session=None):
     plan = ram.manifest()
-    session = secrets.token_hex(16)
+    if session is None:
+        session = secrets.token_hex(16)
+    from .bench_link import check_session
+    check_session(session)
     context = dict(abi=ram.ABI, session=session, profile=ram.PROFILE, suite=plan["suite"],
                    provider=provider, transport_id=transport_id, origin=origin)
     # The inspection must be non-mutating. Reserve before attempting ownership.
@@ -199,14 +202,17 @@ def simulate(db):
     return _collect(db, ModelMonitor(), "simulator", MODEL_ID, "offline")
 
 
-def measure(db, port, provider):
+def measure(db, port, provider, *, session=None):
     """Only for a separately reviewed hardware monitor supporting this exact ABI."""
+    from .bench_link import check_provider, check_session
+    check_provider("hardware", provider)
+    if session is not None:
+        check_session(session)
     identity = inspect_n3()
-    _require(re.fullmatch("[0-9a-f]{64}", provider) and provider not in ("0"*64, MODEL_ID),
-             "supply the reviewed monitor binary SHA-256")
     _require(not db.execute("SELECT 1 FROM attempts WHERE origin='hardware' AND state IN "
                             "('in_progress','uncertain')").fetchone(), "previous hardware recovery unverified")
     def check():
         _require(inspect_n3() == identity, "ADB identity or transport changed")
     with LocalMonitor(port) as peer:
-        return _collect(db, peer, "hardware", provider, identity["transport_id"], check_link=check)
+        return _collect(db, peer, "hardware", provider, identity["transport_id"],
+                        check_link=check, session=session)

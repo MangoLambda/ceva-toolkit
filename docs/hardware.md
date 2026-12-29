@@ -10,6 +10,7 @@ Run from the checkout with Python 3.10 or newer. Keep the database and reports o
 python -m ceva_toolkit hardware plan --json
 python -m ceva_toolkit hardware init --db lab.sqlite
 python -m ceva_toolkit hardware simulate --db lab.sqlite --html bench.html
+python -m ceva_toolkit hardware rehearse --db lab.sqlite --html rehearsal.html
 python -m ceva_toolkit hardware report --db lab.sqlite --json bench.json --html bench.html
 ```
 
@@ -51,13 +52,50 @@ python -m ceva_toolkit hardware import-isa1 --db lab.sqlite batch01.txt batch02.
 
 The [parser](../ceva_toolkit/isa1_results.py) expects a successful narrow filtered control run, 2,624 matching FM bytes, STOP confirmation, all rows, completion and stock recovery. It rejects reused generations in this database, unknown tags, broken guards, unfilled outputs, mixed sessions and recovery warnings. A valid arithmetic disagreement remains visible in the report. An original ISA1 capture without the new batch tag cannot be relabeled as one of these tests. The database retains the generation digest and numerical payload. Raw logs and device identifiers stay out of the exported records.
 
+## What the monitor exercises
+
+The offline `rehearse` command links the actual client and server over an ephemeral IPv4 loopback connection. CevaSim supplies the fixture responses. A rehearsal checks all 60 cases and is always recorded as **mock**. It requires no ADB, USB, serial driver or native build.
+
+The [native integration tests](../tests/test_bench_native.py) compile the C controller and run the binary protocol through a [mock fixture](../tests/native/README.md). The fixture contains synthetic answers. The controller itself contains only input data, sizes and program identities. On a POSIX system with pySerial, a second test sends all 60 cases through a virtual serial port. These checks validate communication, comparisons and failure handling. They cannot measure a DSP or establish physical stock recovery.
+
+```sh
+python scripts/bench_tables.py --check
+python -m unittest discover -s tests -p "test_bench*.py" -v
+```
+
+Use a C99 compiler or a Visual Studio developer shell. Set `CEVA_REQUIRE_NATIVE=1` to make a missing compiler an error in automated checks.
+
 ## Optional attended RAM-only bench
 
-**A compatible external monitor is required for automated physical measurements.** This repository provides the host client and a simulator. It does not provide an N3 monitor or a loader. No test starts when USB is connected. Root access alone only confirms the Android shell identity.
+**The monitor is included. A physical N3 adapter is still required.** The toolkit defines a serial protocol for an isolated lab fixture. We have not established support for this protocol on stock goggles. No test starts when USB is connected. Root access confirms only the Android shell identity.
+
+| Component | Responsibility |
+|---|---|
+| [Host client](../ceva_toolkit/monitor.py) | USB identity, database reservation, case order, results and recovery receipts |
+| [Monitor](../ceva_toolkit/bench_server.py) | One attended session, manifest validation, first mismatch stop and client disconnect handling |
+| [Serial link](../ceva_toolkit/bench_link.py) | Local port, 115,200 baud, 8N1, bounded requests and CRC checks |
+| [Portable C controller](../bench/README.md) | Resident test selection, guarded scratch, completion, readback and recovery state machine |
+| Board integration still required | Independent fixture identity, watchdog, status, exclusive ownership, resident test execution, fresh buffer reads, STOP, release and verification through the [hardware interface](../bench/ceva_bench.h) |
+
+The seven ISA1 variants and the 60 resident tests are separate interfaces. A batch of ISA1 rows belongs in `import-isa1`. It cannot substitute for a fresh monitor readback. The toolkit has no code loading operation. Having code present in RAM alone does not supply the hardware callbacks.
 
 `python -m ceva_toolkit hardware check` explicitly requests a read-only USB identity check. It requires ADB, one authorized USB target, UID 0, a supported ZV300 product, module build `10.00.59.41` and incremental build `29024`. It does not establish DSP access.
 
-Only use `hardware run` on an isolated, attended bench with an independently reviewed volatile-only monitor. Initialize the database first. The required options are `--db`, `--monitor-port`, `--monitor-sha256` and `--attended-ram-only`. The provider digest is a self-reported build identifier. This check cannot authenticate a malicious peer or prove that a third-party implementation avoids persistent writes. The monitor must enforce that property, exclusive access, a watchdog, disabled radio transmission, idle DMA and safe recovery independently of the host.
+Only use the physical commands with an independently reviewed volatile-only fixture on an isolated, attended bench. Confirm the dedicated port belongs to the intended fixture and that the fixture controls the same target as the USB connection. The PC cannot establish that mapping from a serial port name. The build digest is the expected SHA-256 of the reviewed fixture build. Its self-reported value cannot authenticate a malicious peer or prove that a third-party implementation avoids persistent writes. The fixture must enforce volatile operation, exclusive access, an independent watchdog, disabled radio transmission and idle DMA.
+
+### Operator sequence for a compatible fixture
+
+Install the optional host serial dependency with `python -m pip install ".[bench]"` and initialize the host database first. In the first terminal run the following command with the fixture's local port and build digest. The monitor prints a loopback port and a random, single-use session ID. It accepts one connection for up to 90 seconds. Only an exact inspect request for that session can open the designated serial port.
+
+```text
+ceva hardware monitor --serial-port PORT --monitor-sha256 BUILD_DIGEST --attended-ram-only
+```
+
+Use the printed values in the second terminal on the same PC. The existing client also supports independent v1 monitors that generate their session on the client side. Omit `--session` only for such an external monitor.
+
+```text
+ceva hardware run --db lab.sqlite --monitor-port LOOPBACK_PORT --session SESSION_ID --monitor-sha256 BUILD_DIGEST --attended-ram-only --html measured.html
+```
 
 The [host protocol](../ceva_toolkit/monitor.py) uses one JSON object per line on IPv4 loopback with a five-second reply deadline and an 8 KiB reply limit. Each request includes the ABI, profile, suite digest, fresh session, USB transport ID and operation. The response must echo the request, identify its origin and provider, and supply exactly the [required acknowledgments](../ceva_toolkit/ram.py).
 
@@ -65,7 +103,7 @@ The [host protocol](../ceva_toolkit/monitor.py) uses one JSON object per line on
 2. Each `case` specifies a sequence, a fixed case ID and its program digest. The monitor must use the matching manifest. The host sends no executable, address or arbitrary command. It checks complete input and output readbacks, guards, a session-specific echo and unwritten markers before comparing lanes. A physical mismatch ends the sequence immediately.
 3. The host requests `stop`, `release` and `verify` even after an acquisition or job error, then repeats the USB identity check. A valid partial run ending in a mismatch can be recorded only after recovery. An incomplete exchange never becomes a successful hardware observation.
 
-**If recovery is uncertain, stop testing.** Preserve the database. Use the bench's independent recovery procedure and confirm stock ownership and idle state before any further work. The host blocks further physical runs in a database with unresolved hardware attempts. There is no automatic retry or override.
+**If recovery is uncertain, stop testing.** Preserve the database. Use the bench's independent recovery procedure and confirm stock ownership and idle state before any further work. The monitor attempts all remaining cleanup steps on a lost client. The controller also handles expired leases and broken links. A failed recovery step stays uncertain even if a later step succeeds. The host serializes reservations in the same database and blocks further physical runs there while a hardware attempt is unresolved. This database check cannot enforce exclusivity across separate hosts or files. There is no automatic retry or override.
 
 ## Audit a result
 

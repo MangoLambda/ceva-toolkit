@@ -13,6 +13,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     env:
       PYTHONUTF8: "1"
+      CEVA_REQUIRE_NATIVE: "1"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -21,7 +22,9 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python scripts/check_sources.py
+      - run: python scripts/bench_tables.py --check
       - run: python scripts/public_atlas.py --check
+      - run: python -m pip install pyserial==3.5
       - run: python -m unittest discover -s tests -v
       - run: python -m unittest discover -s research -v
       - run: python -m unittest discover -s vendor/ceva24 -v
@@ -31,5 +34,6 @@ jobs:
       - run: ceva verify examples/iq.s examples/iq_serial.s --input examples/iq.json
       - run: ceva benchmark
       - run: ceva hardware simulate --db ci.sqlite --html ci-report.html
+      - run: ceva hardware rehearse --db ci.sqlite --html ci-bench.html
       - run: ceva hardware report --db ci.sqlite
       - run: ceva hardware isa1 --out ci-isa1

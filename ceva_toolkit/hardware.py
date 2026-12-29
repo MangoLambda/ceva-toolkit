@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import sqlite3
 
-from . import evidence, evidence_view, monitor, ram
+from . import bench_server, evidence, evidence_view, monitor, ram
 
 
 def add_commands(sub):
@@ -18,19 +18,27 @@ def add_commands(sub):
     for name, help_text in (
         ("init", "initialize a local SQLite database with the cited public results"),
         ("simulate", "exercise all wrapped kernels offline and save the results"),
+        ("rehearse", "test the loopback monitor with an offline fixture, recorded as mock"),
         ("import-isa1", "validate isolated reports from the seven ISA1 variants"),
         ("report", "recompute comparisons and export a local report"),
         ("run", "attended test via an independently reviewed RAM-only monitor"),
+        ("monitor", "serve one attended session on an isolated, preconfigured serial fixture"),
     ):
         cmd = cmds.add_parser(name, help=help_text)
-        cmd.add_argument("--db", type=Path, required=True, help="host evidence database (.sqlite or .db)")
-        if name in ("report", "simulate", "run", "import-isa1"):
+        if name != "monitor":
+            cmd.add_argument("--db", type=Path, required=True, help="host evidence database (.sqlite or .db)")
+        if name in ("report", "simulate", "run", "import-isa1", "rehearse"):
             cmd.add_argument("--html", type=Path)
             cmd.add_argument("--json", type=Path)
         if name == "import-isa1":
             cmd.add_argument("logs", nargs="+", type=Path)
         if name == "run":
             cmd.add_argument("--monitor-port", type=int, required=True, help="reviewed loopback monitor only")
+            cmd.add_argument("--session", help="one-use session printed by hardware monitor")
+        if name == "monitor":
+            cmd.add_argument("--monitor-port", type=int, default=0, help="loopback port, default auto-assign")
+            cmd.add_argument("--serial-port", required=True, help="dedicated lab fixture port")
+        if name in ("run", "monitor"):
             cmd.add_argument("--monitor-sha256", required=True, help="expected reviewed monitor build digest")
             cmd.add_argument("--attended-ram-only", required=True, action="store_true",
                              help="confirm attended session and reviewed volatile-only provider")
@@ -62,6 +70,8 @@ def _paths(args):
 
 
 def execute(args):
+    if args.action == "monitor":
+        return bench_server.physical(args.serial_port, args.monitor_port, args.monitor_sha256)
     if args.action == "isa1":
         from .isa1 import write_copies
         print(json.dumps(write_copies(args.out), indent=2))
@@ -69,7 +79,7 @@ def execute(args):
     if args.action == "check":
         result = monitor.inspect_n3()
         del result["transport_id"]
-        print(json.dumps(dict(result, dsp_access="untested", ram_monitor="separately required"), indent=2))
+        print(json.dumps(dict(result, dsp_access="untested", bench_fixture="separately required"), indent=2))
         return 0
     if args.action == "plan":
         plan = ram.manifest()
@@ -83,10 +93,12 @@ def execute(args):
     _paths(args)
     run = None
     try:
-        with evidence.database(args.db, create=args.action in ("simulate", "init", "import-isa1")) as db:
+        with evidence.database(args.db, create=args.action in ("simulate", "init", "import-isa1", "rehearse")) as db:
             if args.action == "run":
                 evidence.report(db)  # reject corrupt history before acquiring hardware
-                run = monitor.measure(db, args.monitor_port, args.monitor_sha256)
+                run = monitor.measure(db, args.monitor_port, args.monitor_sha256, session=args.session)
+            elif args.action == "rehearse":
+                run = bench_server.rehearse(db)
             elif args.action == "simulate":
                 run = monitor.simulate(db)
             elif args.action == "import-isa1":
