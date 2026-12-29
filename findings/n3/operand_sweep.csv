@@ -1,0 +1,13 @@
+family,status,cases,example,encoding,other
+"VA.vmpyxp{8op,conj}",agree,1728,"VA.vmpyxp{8op,conj} vi0[0],vi0[0],vi0[0]",D6A8 0010 38E0,D6A8 0010 38E0
+VA.vmpyxp{8op},one encoder,1728,"VA.vmpyxp{8op} vi0[0],vi0[0],vi0[0]",D6A8 0000 38E0,
+VB.vadd16{8op},agree,4096,"VB.vadd16{8op} vi0[0],vi0[0],vi0[0]",BFE4 401C,BFE4 401C
+VB.vadd32{8op},agree,4096,"VB.vadd32{8op} vi0[0],vi0[0],vi0[0]",BFE4 001C,BFE4 001C
+VB.vand{8op},agree,4096,"VB.vand{8op} vi0[0],vi0[0],vi0[0]",BFE5 801C,BFE5 801C
+"VB.vshiftw{8op,ar}",one encoder,1024,"VB.vshiftw{8op,ar} vi0[0],vc0,vi0[0]",BFDA 001C,
+"VB.vshiftw{8op,lg}",one encoder,1024,"VB.vshiftw{8op,lg} vi0[0],vc0,vi0[0]",BFDA 001D,
+"VB.vshift{8op,ar}",agree,1024,"VB.vshift{8op,ar} vi0[0],vc0,vi0[0]",BFD9 801C,BFD9 801C
+"VB.vshift{8op,lg}",agree,1024,"VB.vshift{8op,lg} vi0[0],vc0,vi0[0]",BFD9 801D,BFD9 801D
+VB.vsub16{8op},agree,4096,"VB.vsub16{8op} vi0[0],vi0[0],vi0[0]",BFE4 C01C,BFE4 C01C
+VB.vsub32{8op},agree,4096,"VB.vsub32{8op} vi0[0],vi0[0],vi0[0]",BFE4 801C,BFE4 801C
+VB.vxor{8op},agree,4096,"VB.vxor{8op} vi0[0],vi0[0],vi0[0]",BFE6 401C,BFE6 401C

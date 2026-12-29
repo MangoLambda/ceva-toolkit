@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>N3 · CEVA instruction atlas</title>
+<style>
+:root{--ink:#132c39;--muted:#506879;--rule:#d9e3e7;--paper:#f4f7f8;--sea:#006b62;--mono:Consolas,"SFMono-Regular",monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.46 "Segoe UI",system-ui,sans-serif}
+body>header{background:#102b39;color:white;padding:22px 3.4%;border-bottom:4px solid #2bb19a}
+header .row, .tools, .fields, .title,.tabs,.paging,.filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header .row,.title,.paging{justify-content:space-between}
+.eyebrow,th,h3,.tag{font-size:11px;letter-spacing:.105em;text-transform:uppercase;font-weight:700}
+.eyebrow{color:#93dcca}h1{font-size:28px;letter-spacing:-.6px;margin:3px 0 0;font-weight:600}
+h2{font-weight:620;letter-spacing:-.3px;font-size:19px;margin:8px 0}
+h3{color:var(--muted);margin:18px 0 7px}p{margin:6px 0 11px}button,select,input{border:1px solid #c7d6dc;background:white;color:inherit;border-radius:6px;min-height:34px;font:inherit;padding:6px 10px}
+button,select,summary,tr[data-i]{cursor:pointer}button:disabled{opacity:.44;cursor:default}button:hover:not(:disabled),tbody tr:hover{background:#eef8f6}
+button:focus-visible,input:focus-visible,select:focus-visible,tr:focus-visible{outline:3px solid #36b79e;outline-offset:-2px}
+header button{background:#1c4353;color:white;border-color:#547587}header button:hover:not(:disabled){background:#31596a}
+summary{font-weight:600}main{max-width:1960px;padding:0 3.4% 22px;margin:auto}
+.nums{display:flex;gap:28px;align-items:center}.nums b{font:23px/1.4 var(--mono);display:block;color:#fff}.nums div{color:#b8ccd5;font-size:12px}
+.tabs{gap:0;border-bottom:1px solid var(--rule);margin:10px 0 14px}.tabs button{border:none;border-radius:0;background:none;padding:11px 13px;border-bottom:3px solid transparent;color:var(--muted)}
+.tabs .on{border-color:var(--sea);color:var(--sea);font-weight:650}.tabs button b{font-size:12px;margin-left:7px}
+#search{flex:1;min-width:245px;padding:9px 12px}.fields select{max-width:260px;min-height:40px}
+.filters{margin:10px 0 14px;gap:7px}.filters button{font-size:12px;min-height:27px;padding:4px 10px;border-radius:18px}.filters .on,.dark{background:var(--sea);color:white;border-color:var(--sea)}
+.filters .on:hover,.dark:hover:not(:disabled){background:#08554e}.muted,small{color:var(--muted);font-size:12px}
+.work{display:grid;grid-template-columns:minmax(420px, 47fr) minmax(450px,53fr);gap:16px;align-items:start}
+.panel{border:1px solid var(--rule);border-radius:10px;background:white;overflow:hidden;box-shadow:0 2px 4px #102b3906}
+#detail{padding:16px 20px 20px;overflow-wrap:anywhere;position:sticky;top:8px;max-height:calc(100vh - 16px);overflow-y:auto}
+.paging{padding:10px 12px}.paging button,.site button{padding:2px 9px;min-height:28px}
+table{border-collapse:collapse;width:100%;text-align:left;table-layout:fixed}th{background:#eaf0f3;color:#435d6c;letter-spacing:.05em;font-size:10px}
+td,th{padding:9px 10px;border-top:1px solid #e2e9eb;vertical-align:middle}td{font-size:13px;overflow-wrap:anywhere}
+.col1{width:28%}.col3{width:13%;text-align:right}.col4{width:19%}
+code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+tr.selected{background:#e3f5ef;box-shadow:inset 4px 0 0 #008372}tr.selected td:first-child{color:#005b51}
+.tag{color:#145a77;background:#e6eff8;font-size:10px;font-weight:700;letter-spacing:.055em;padding:4px 7px;border-radius:4px;display:inline-block}
+.high{color:#00644c;background:#daf5e9}.low{background:#fff0d4;color:#89530b}.unknown{background:#eeebef;color:#594a60}
+.bigcode{font:600 24px/1.3 var(--mono);letter-spacing:.01em}.lead{font-size:16px}
+.fact{border-left:3px solid #52ac9c;background:#f0f8f6;padding:10px 12px;margin:10px 0;font-size:13px}
+.right{text-align:right}.site{margin:13px 0 6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.site select{max-width:200px;flex:1;min-width:135px;font:13px var(--mono)}
+.context{background:#112e3c;color:#d9ebf0;border-radius:7px;overflow:hidden;font:12px/1.55 var(--mono)}
+.ctx{display:grid;grid-template-columns:86px auto;gap:8px;padding:6px 10px}.ctx b{font-weight:400;color:#97bbcd}.ctx.now{background:#205153;color:#fff}.now b{color:#a4f3d8}
+.raw{color:#b2f0dd;margin:3px 0}.ctx mark{background:#fedb94;padding:0 2px;border-radius:2px;color:#382e18}
+details{margin:13px 0}.summary{padding:14px 19px}.foot{padding-top:12px;font-size:12px;color:var(--muted)}
+dialog{max-width:min(720px,92vw);border:1px solid var(--rule);padding:21px 26px;color:var(--ink);border-radius:10px;max-height:90vh;overflow:auto}
+dialog::backdrop{background:#132c3990}dialog ul{padding-left:20px}li{margin:5px 0}a{color:var(--sea)}.source{overflow-wrap:anywhere;font-size:12px}
+@media(max-width:1050px){.work{grid-template-columns:1fr}#detail{position:relative;top:0;max-height:none;grid-row:1}.nums{gap:14px}.nums b{font-size:18px}.tabs button{padding:8px 7px}main{padding:0 2%}.panel{min-width:0}#detail{padding:14px}.fields select{max-width:47%}}
+@media(max-width:550px){.nums{flex-wrap:wrap;gap:10px}.col4{width:23%}td,th{padding:8px 5px}td{font-size:12px}.tag{font-size:9px;padding:3px 4px}.ctx{grid-template-columns:75px auto;font-size:11px}h1{font-size:24px}.bigcode{font-size:20px}}
+</style>
+</head>
+<body>
+<header><div class="row">
+<div><div class="eyebrow">Goggles N3 &nbsp; / &nbsp; Sparrow2 &nbsp; / &nbsp; 01.00.0900</div>
+<h1>CEVA instruction atlas</h1></div>
+<div class="nums"><div><b>13,365</b>Unresolved encodings</div><div><b>26,462</b>Unresolved slots</div><div><b>29,034</b>Packets analyzed</div>
+<button id="method">Method &amp; sources</button></div></div></header>
+<main>
+<nav class="tabs" id="scopes" aria-label="Inventory"></nav>
+<div class="fields">
+<input type="search" placeholder="Search cells, family, operation or 0x address" id="search" aria-label="Search the inventory" autocomplete="off">
+<select id="confidence" aria-label="Confidence"><option value="">All confidence levels</option><option>high</option><option>medium</option><option>low</option><option value="unknown">Insufficient evidence</option></select>
+<select id="family" aria-label="Family"></select>
+<select id="order" aria-label="Sort"><option value="hits">Most frequent</option><option value="certainty">Confidence</option><option value="code">Encoding</option><option value="pc">First address</option></select>
+<button id="reset">Reset</button>
+</div>
+<div class="filters" id="filters"></div>
+<div class="work">
+<section class="panel">
+<div class="paging"><div id="result" aria-live="polite"></div><button id="csv">Export filtered CSV</button></div>
+<table><thead><tr><th class="col1">Cells</th><th>Family</th><th class="col3">Sites</th><th class="col4">Confidence</th></tr></thead><tbody id="rows"></tbody></table>
+<div class="paging"><button id="back">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
+</section>
+<section class="panel" id="detail" aria-label="Selected encoding"></section>
+</div>
+<div class="foot">Local static analysis · Counts are occurrences in code, including repeated blocks. Confidence measures the stated claim only. Bracketed cells lack a complete decode. The data is embedded in this file. · toolya — https://toolya.dev</div>
+</main>
+<dialog id="sources">
+<div class="title"><h2>How to read the atlas</h2><button id="close">Close</button></div>
+<p>This is one supplied N3 DSP image. All 43 type-1 records form two aligned program spans. Type-2 data is excluded. The scanner restores fetch order, joins contiguous code records, then separates packet slots. Addresses are byte PCs of packet starts. Slot numbers follow the unpacker. Original packet cells remain visible.</p>
+<p>Of 44,986 normalized slots, 18,218 have a recognized decode, 26,462 are unresolved, 126 have a recognized field write with an unknown selector, and 180 belong to the provisional 3C81 loop family. Another 113 omitted F8 prefixes are listed separately, outside the slot total. A repeated encoding can have different extension owners. Counts measure distinct cell strings and occurrences, never a count of distinct missing opcodes.</p>
+<h3>Confidence and evidence</h3>
+<ul><li><b>High</b> indicates strong structural evidence for the specifically stated role or layout. A strong field hypothesis can leave the operator unknown.</li>
+<li><b>Medium</b> indicates a repeatable pattern, partial field mapping or reconstruction with unresolved alternatives.</li>
+<li><b>Low</b> indicates a tentative role based on shape, nearby instructions or a comparison profile.</li>
+<li><b>Unknown</b> marks insufficient evidence even for a specific family. The text gives only a possible direction.</li></ul>
+<p>The context shows three packets on each side without crossing code sections. The vector filter checks VA, VB and vector memory operations in the same packet and within two surrounding packets on each side. Loop proximity checks decoded lci0 references within three packets. Proximity is lexical. Neither execution order across branches nor actual data flow is assumed. An explicit match is an identical normalized operation decoded elsewhere. A reconstruction may combine bits that belong to a different slot.</p>
+<p>For repeated families the highlighted evidence can also compare <b>other</b> variants sharing the same lead cell (high byte for short instructions) and width. We exclude the current encoding. The strongest positive frequency difference is shown when at least six matches cover one eighth of twelve or more other sites and have at least twice the rate for other leads of that width. These are exploratory comparisons on the same data.</p>
+<h3>Public cross-check</h3>
+<p id="counts"></p>
+<ul>
+<li><a target="_blank" rel="noreferrer" href="https://github.com/OpenOFDM/openofdm/blob/d744b938a81837fa7e9e687c7a36a53bb887ac36/fw/dsp/ceva_asm.py">OpenOFDM assembler</a> · same assembler blob as the pinned local 4790ad2 build.</li>
+<li><a target="_blank" rel="noreferrer" href="https://github.com/E420Z/Dji-N3-G3-ceva-x-dsp-sdk-asm-dsm/tree/71dff17e6c311241040215ccd0bdf63d49acd55c/cevax">E420Z CEVA-X codec and operand forms</a> · same-profile decode and re-encode.</li>
+<li><a target="_blank" rel="noreferrer" href="https://github.com/LAP87/OpenDJI/tree/6016ce701bf4f62ebef1c84f0d319228b0af5495/findings/dsp/data">OpenDJI tables</a> and <a target="_blank" rel="noreferrer" href="https://github.com/LAP87/OpenDJI/blob/0ecda0cc8eb4c9e89f31f9c261d68db3a04f08ec/findings/dsp/g3-dsp-boundary-v2.md">G3 boundary study</a> · ranks match individual proposed entries from the 150 runs, allowing continuation-bit normalization. This is not proof of the complete run at that address.</li>
+<li><a target="_blank" rel="noreferrer" href="https://github.com/fxsheep/seewa-eks/tree/6c4a945db3b9360e7325c291bf3e0d9f543154c1/info/t32_insn_bruteforce">X1622 TRACE32 tables</a> · exact lookup in 16-bit and sampled 32-bit data. Only mnemonic hints are shown. Some known N3 instructions have different meanings on X1622. There is no extrapolation over missing 32-bit entries.</li>
+</ul>
+<p>These sources share material and cannot establish independent silicon support. Coverage is limited to the public revisions examined. No firmware instructions were executed. This private report includes packet excerpts and should stay local.</p>
+<div class="source mono" id="hash"></div>
+</dialog>
+<script id="data" type="application/json">__INVENTORY__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString("en-US");
+const {meta,columns,items,pages}=JSON.parse($("data").textContent);
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const scopes=["Unknown slots","Loop hypothesis","Unnamed fields","Orphan prefixes","All records"];
+const levels=["high","medium","low","unknown"];
+const inArc=idx=>{let pc=Number(pages[idx][0]);return pc>=0x21772&&pc<=0x21902};
+const shortcuts={"All contexts":r=>true,"Paired outputs":r=>r[3].startsWith("96A ")||r[3].startsWith("97D4 "),
+  "Arcsine loop":r=>r[20].some(x=>inArc(x[0])),"Vector nearby":r=>r[10]>0,"Loop nearby":r=>r[11]>0,"Reconstructed":r=>r[2]==="Reconstruction",
+  "Fragments":r=>r[2]==="Fragment","G3 overlap":r=>r[18]!=="","Loader":r=>r[8]>0,"One site":r=>r[5]===1};
+const size=15;
+let scope=0, filter="All contexts", page=0, current=-1, at=0, visible=[], query="";
+const key=r=>[r[0],r[0].replaceAll(" ",""),r[2],r[3],r[14],r[15],r[16],r[17],r[19]].join(" ").toLowerCase();
+const keys=items.map(key);
+const hitPC=(r,pc)=>r[20].findIndex(x=>pages[x[0]][0]===pc);
+const byScope=r=>scope===4||r[1]===scopes[scope];
+const chip=s=>'<span class="tag '+s+'">'+s+'</span>';
+function navigation(){
+ $("scopes").innerHTML=scopes.map((s,i)=>'<button class="'+(i===scope?'on':'')+'" data-i="'+i+'">'+s+'<b>'+fmt(i===4?items.length:items.filter(r=>r[1]===s).length)+'</b></button>').join("");
+ $("filters").innerHTML=Object.keys(shortcuts).map(s=>'<button class="'+(s===filter?'on':'')+'">'+s+'</button>').join("");
+ const counts=new Map();
+ for(const r of items)if(byScope(r))counts.set(r[3],(counts.get(r[3])||0)+1);
+ $("family").innerHTML='<option value="">All families</option>'+[...counts].sort((a,b)=>a[0].localeCompare(b[0])).map(([s,n])=>'<option value="'+esc(s)+'">'+esc(s)+' ('+fmt(n)+')</option>').join("");
+}
+const firstSite=r=>query?hitPC(r,query):filter==="Arcsine loop"?r[20].findIndex(x=>inArc(x[0])):filter==="Loader"?r[20].findIndex(x=>pages[x[0]][3]):0;
+function apply(keep){
+ let q=$("search").value.trim().toLowerCase().replace(/\s+/g," ");
+ query=/^0x[0-9a-f]{1,8}$/.test(q)?"0x"+q.slice(2).padStart(8,"0").toUpperCase():"";
+ const family=$("family").value, level=$("confidence").value;
+ visible=[];
+ let hits=0;
+ for(const [i,r] of items.entries()){
+  if(!byScope(r)||!shortcuts[filter](r)||family&&family!==r[3]||level&&level!==r[4])continue;
+  if(q&&(query?hitPC(r,query)<0:!keys[i].includes(q)))continue;
+  visible.push(i);hits+=r[5];
+ }
+ const sort=$("order").value;
+ if(sort!=="hits")visible.sort((a,b)=>sort==="code"?items[a][0].localeCompare(items[b][0]):sort==="certainty"?levels.indexOf(items[a][4])-levels.indexOf(items[b][4]):items[a][12].localeCompare(items[b][12]));
+ $("result").innerHTML="<b>"+fmt(visible.length)+" forms</b> · "+fmt(hits)+" total sites"+(query?" across all PCs":"");
+ $("csv").disabled=!visible.length;
+ page=0;current=keep&&visible.includes(current)?current:visible[0]??-1;
+ if(current>=0)page=Math.floor(visible.indexOf(current)/size);
+ at=current>=0?firstSite(items[current]):0;
+ render();
+}
+function render(){
+ const count=Math.ceil(visible.length/size);
+ $("back").disabled=!page;$("next").disabled=page+1>=count;
+ $("page").textContent=count?"Page "+(page+1)+" of "+fmt(count):"No results";
+ $("rows").innerHTML=visible.slice(page*size,page*size+size).map(i=>{
+   const r=items[i];
+   return '<tr data-i="'+i+'" tabindex="0" aria-selected="'+(current===i)+'" class="'+(current===i?"selected":"")+'"><td><code>'+r[0]+'</code></td><td>'+esc(r[3])+'</td><td class="right mono">'+fmt(r[5])+'</td><td>'+chip(r[4])+'</td></tr>';
+ }).join("");
+ show();
+}
+function show(){
+ const el=$("detail");
+ if(current<0){el.innerHTML="<h2>No matches</h2><p>Clear filters, choose All records or try a packet address such as 0x80B8.</p>";return}
+ const r=items[current], locs=r[20], [i,slot,fit]=locs[at], [pc,raw,decoded,section]=pages[i];
+ const text=r[0];
+ let html='<div class="title"><span class="bigcode">'+text+'</span>'+chip(r[4])+'</div><div class="muted">'+esc(r[1])+' · '+esc(r[2])+'</div>';
+ html+='<h2>'+esc(r[3])+'</h2><p class="lead">'+esc(r[14])+'</p>';
+ html+='<h3>Why this fits</h3><p>'+esc(r[15])+'</p>';
+ html+='<div class="fact">'+esc(r[16])+'</div>';
+ html+='<div class="muted">'+fmt(r[5])+' sites in '+fmt(r[6])+' packets · '+r[7]+' main · '+r[8]+' loader · '+r[9]+' standalone · '+r[10]+' near vector · '+r[11]+' near lci0</div>';
+ html+='<h3>Packet context · '+(section?'loader':'main')+' · '+(slot?'slot '+slot:'unassigned prefix')+'</h3>';
+ html+='<div class="site"><button id="prevPc" aria-label="Previous site" '+(at===0?'disabled':'')+'>←</button><select aria-label="Packet address" id="site">'+locs.map(([j,s],n)=>'<option value="'+n+'" '+(at===n?'selected':'')+'>'+pages[j][0]+(s?' · '+s:'')+'</option>').join("")+'</select><button id="nextPc" aria-label="Next site" '+(at===locs.length-1?'disabled':'')+'>→</button><span class="muted">'+(at+1)+' of '+locs.length+'</span></div>';
+ html+='<div class="context">';
+ for(let j=i-3;j<=i+3;j++){
+  const p=pages[j]; if(!p||p[3]!==section)continue;
+  const match="["+text+"]";
+  let line=esc(p[2]);
+  if(j===i)line=line.replaceAll(match,"<mark>"+match+"</mark>");
+  html+='<div class="ctx '+(i===j?'now':'')+'"><b>'+p[0]+'</b><div>'+(i===j?'<div class="raw">'+esc(raw)+'</div>':'')+line+'</div></div>'
+ }
+ html+='</div>';
+ if(fit)html+='<h3>Possible reconstruction here</h3><p class="mono">'+esc(fit)+'</p>';
+ if(r[17])html+='<details><summary>All associated forms</summary><p class="mono">'+esc(r[17])+'</p></details>';
+ html+='<h3>Public evidence</h3><p>'+ (r[1]==="Unknown slots"?"No exact complete-slot match in the checked same-profile tables. ":"See the method for how this category is counted. ")+(r[18]?"G3 entry ranks "+r[18]+". ":"")+(r[19]?"X1622 hint only · <code>"+esc(r[19])+"</code>. Different processor profile.":"")+'</p>';
+ html+='<p class="muted">Confidence applies to the specific role or field described above. Packet adjacency alone cannot verify execution or operand flow.</p>';
+ el.innerHTML=html;
+ $("site").onchange=e=>{at=Number(e.target.value);show()};
+ $("prevPc").onclick=()=>{at--;show()};$("nextPc").onclick=()=>{at++;show()};
+}
+function select(i){current=i;at=firstSite(items[current]);render();$("detail").scrollTop=0;
+ if(matchMedia("(max-width:1050px)").matches)$("detail").scrollIntoView({block:"start"});}
+function change(dir){page+=dir;select(visible[page*size]);document.querySelector(".work").scrollIntoView({block:"start"})}
+function reset(n){scope=n;filter="All contexts";$("confidence").value="";$("search").value="";$("order").value="hits";navigation();apply(false)}
+$("reset").onclick=()=>reset(0);
+$("scopes").onclick=e=>{const b=e.target.closest("button");if(b)reset(Number(b.dataset.i))};
+$("filters").onclick=e=>{if(!e.target.closest("button"))return;filter=e.target.textContent;navigation();apply(false)};
+$("family").onchange=$("confidence").onchange=$("order").onchange=()=>apply(false);
+$("search").oninput=()=>apply(false);
+$("back").onclick=()=>change(-1);$("next").onclick=()=>change(1);
+$("rows").onclick=e=>{let tr=e.target.closest("tr");if(tr)select(Number(tr.dataset.i))};
+$("rows").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(Number(e.target.closest("tr").dataset.i))}};
+$("method").onclick=()=>$("sources").showModal();$("close").onclick=()=>$("sources").close();
+$("hash").textContent="SHA-256 · "+meta.sha256;
+$("counts").textContent="Checked "+meta.public.opendji_fixed+" fixed entries and "+meta.public.opendji_layouts+" layouts in OpenDJI, "+meta.public.e420z_fixed+" fixed entries and "+meta.public.e420z_layouts+" layouts in E420Z, plus "+fmt(meta.public.openofdm_vector_encodings)+" enumerated OpenOFDM vector forms and parameterized load and transpose rules. Additional full-slot matches among the 13,365 unresolved forms total "+meta.public.matched_distinct+".";
+$("csv").onclick=()=>{
+ const csv=rows=>rows.map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(",")).join("\r\n");
+ const u=URL.createObjectURL(new Blob(["\ufeff",csv([columns,...visible.map(i=>items[i].slice(0,columns.length))])],{type:"text/csv;charset=utf-8"}));
+ const a=document.createElement("a");a.href=u;a.download="n3-filtered.csv";a.click();setTimeout(()=>URL.revokeObjectURL(u),3000);
+};
+reset(0);
+</script>
+</body>
+</html>

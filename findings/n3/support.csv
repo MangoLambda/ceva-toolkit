@@ -1,0 +1,7 @@
+instruction,encoding,simulator
+"VA.vmpy{8op} vi1[0]l, vi2[0]l, vi4[0]",EE04 4080 38E4,unsupported
+"VA.vmpy{8op} vi1[2]l, vi2[0]h, vi4[0]",EE04 5084 38E4,unsupported
+"VA.vsqacx{8op} vi0[0], vo0[0]",AFA1 C000,unsupported
+"VA.vsqax{8op} vi0[0], vi1[0]",AF78 0071,unsupported
+"VB.vaddint{1op} vi0[0], vo0[0]",BFF3 5800,unsupported
+VB.vclr{8op} vo0[0],BFF4 559C,unsupported

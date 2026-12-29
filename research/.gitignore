@@ -1,0 +1,6 @@
+# Per-user databases, reports and tables must stay outside this source tree.
+*
+!.gitignore
+!/*.py
+!/README.md
+!/atlas_template.html

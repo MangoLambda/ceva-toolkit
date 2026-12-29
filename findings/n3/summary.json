@@ -1,0 +1,62 @@
+{
+  "sha256": "b1b0892e62a2e37c89ad0a27ac0712d62c9768349c77e50bdd41ea90cf156eda",
+  "packets": 29034,
+  "slots": 44986,
+  "known": 18218,
+  "overview": {
+    "unresolved": {
+      "forms": 13365,
+      "sites": 26462
+    },
+    "unassigned_prefix": {
+      "forms": 58,
+      "sites": 113
+    },
+    "placeholder": {
+      "forms": 20,
+      "sites": 126
+    },
+    "hypothesis": {
+      "forms": 1,
+      "sites": 180
+    }
+  },
+  "levels": {
+    "high": 1474,
+    "low": 8705,
+    "medium": 3183,
+    "unknown": 3
+  },
+  "status": {
+    "Candidate": 12873,
+    "Fragment": 409,
+    "Reconstruction": 80,
+    "Unresolved": 3
+  },
+  "public": {
+    "opendji_fixed": 85,
+    "opendji_layouts": 79,
+    "e420z_fixed": 79,
+    "e420z_layouts": 83,
+    "openofdm_vector_encodings": 169821,
+    "openofdm_store_decode_gaps": 292,
+    "distinct": 13365,
+    "occurrences": 26462,
+    "matched_distinct": 0,
+    "matched_occurrences": 0
+  },
+  "forms": 13444,
+  "sites": 26881,
+  "X1622": 1837,
+  "G3": 154,
+  "vector_load_sites": 277,
+  "predicate_check": {
+    "sites": 56,
+    "gap3_pr0": 27,
+    "gap3_pr1": 16,
+    "gap2_misses": 1,
+    "gap4_misses": 1
+  },
+  "matched_variants": 127,
+  "related_context": 7876
+}

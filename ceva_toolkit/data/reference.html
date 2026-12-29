@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CEVA Toolkit · Instruction reference</title>
+<style>
+:root{color-scheme:light;--paper:#f5f6f8;--card:#fff;--ink:#15273a;--muted:#53667b;--line:#d9e0e9;--blue:#154fc4;--tint:#ebf2ff;--teal:#00725c;--amber:#9b4c00;--code:ui-monospace,"Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
+main,header>div,footer{max-width:1510px;margin:auto;padding:0 3vw}
+header{background:#112237;color:#fff;border-bottom:3px solid #55dbb4}
+header>div,footer,.row,.tabs,.key,.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header>div{padding-block:15px;justify-content:space-between}
+.brand{font-weight:750;letter-spacing:-.02em}
+.brand:before{content:"";display:inline-block;vertical-align:middle;width:21px;height:17px;background:linear-gradient(90deg,#60efc7 0 23%,transparent 23% 37%,#60efc7 37% 60%,transparent 60% 74%,#60efc7 74%);margin-right:12px;transform:skew(-18deg)}
+header span{color:#c2d4e6;font:13px var(--code)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,3vw,40px);line-height:1.15;letter-spacing:-.045em;margin:27px 0 7px}
+h2{font:700 26px/1.25 var(--code);letter-spacing:-.04em}
+h3{font-size:16px;margin:17px 0 8px}
+p{max-width:78ch}
+label,.eyebrow,th{font-size:11px;color:var(--muted);font-weight:720;letter-spacing:.06em;text-transform:uppercase}
+small,.quiet,footer,.key{font-size:13px;color:var(--muted)}
+code,.mono{font-family:var(--code);overflow-wrap:anywhere}
+a{color:var(--blue);text-underline-offset:3px}
+.controls{align-items:end;margin:21px 0 15px}
+label{display:grid;gap:6px;flex:0 1 auto}
+label:first-child{flex:1 1 270px}
+button,input,select{font:inherit;color:inherit;min-width:0;border:1px solid #bbc7d7;border-radius:7px;background:white;padding:9px 13px}
+input,select{font:14px system-ui,sans-serif;color:var(--ink);height:42px;width:100%}
+button{cursor:pointer;font-size:14px;font-weight:600;min-height:42px}
+button:hover{border-color:var(--blue);color:var(--blue)}
+:focus-visible{outline:3px solid #5b9cff;outline-offset:1px}
+.key{justify-content:space-between;margin-bottom:10px;gap:6px}
+#summary{font-weight:650;color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(387px, .84fr) minmax(0,1.25fr);gap:17px;align-items:start}
+.panel{background:white;border:1px solid var(--line);border-radius:12px;min-width:0}
+#matrix{overflow:auto;max-height:73vh;position:sticky;top:12px}
+table{border-collapse:separate;border-spacing:0;width:100%;text-align:left;font-size:13px}
+th,td{padding:10px;border-bottom:1px solid #e6ebf1}
+tr:last-child td{border-bottom:0}
+th{background:#f4f7fb}
+#matrix th{position:sticky;top:0;background:#eaf0f7;z-index:1}
+#matrix tr{cursor:pointer}
+#matrix tbody tr:hover,#matrix .selected{background:var(--tint)}
+.selected td:first-child{box-shadow:inset 4px 0 var(--blue)}
+#matrix button{border:0;background:none;text-align:left;padding:0;font:600 14px var(--code);min-height:24px}
+#matrix td:first-child,#matrix th:first-child{padding-left:16px}
+#matrix td:nth-child(2),#matrix td:nth-child(3){font:12px var(--code)}
+#matrix th,#matrix td{vertical-align:middle;padding-inline:8px}
+.selected button{color:var(--blue)}
+.accepted{color:var(--teal)}
+.unsupported,.stub,.partial,.warning{color:var(--amber)}
+.status{font-size:12px;font-weight:680;text-transform:capitalize}
+#article{padding:21px 23px}
+#article>.row{justify-content:space-between;margin:4px 0 9px}
+#article .row span,.badge{display:inline-block;padding:4px 8px;background:var(--paper);border-radius:6px;font:12px var(--code)}
+.tabs{gap:4px;margin:20px 0 14px;border-block:1px solid var(--line);padding:6px 0}
+.tabs button{border:0;background:none;min-height:30px;font-size:13px;padding:6px 10px}
+.tabs [aria-pressed=true]{background:var(--tint);color:var(--blue)}
+.example,.layout{border:1px solid var(--line);border-radius:9px;margin-top:12px;padding:14px 16px}
+.example>.row,.layout>.row{justify-content:space-between}
+.hex{color:var(--blue);font:650 15px var(--code);letter-spacing:.03em}
+.example code,.layout code{display:block;font-size:14px;margin-top:4px}
+.example .quiet,.layout .quiet{margin-top:8px}
+.sample{margin-top:8px;background:#f4f7fa;padding:7px 10px;border-radius:6px}
+.warning{font-size:13px;margin-top:9px}
+.caveat{font-size:13px;margin-top:15px;padding:12px 14px;background:#fff7e8;border-left:3px solid #f4b252}
+#article table{margin-top:10px}
+#article td{vertical-align:top;overflow-wrap:anywhere}
+#article td code{font-size:13px;margin:0}
+#article .scroll{overflow:auto}
+footer{margin-block:20px 30px;justify-content:space-between}
+summary{cursor:pointer;font-weight:650;margin-top:9px}
+details p,details ul{font-size:13px;color:var(--muted);margin:7px 0}
+[hidden]{display:none!important}
+@media(max-width:920px){
+ .grid{grid-template-columns:minmax(0,1fr)}
+ #matrix{position:static;max-height:34vh}
+ #article{padding:16px}
+ .key span{font-size:12px}
+ #matrix button{font-size:13px}
+}
+@media(max-width:530px){
+ label{flex:1 1 28%;min-width:0}
+ .controls{gap:7px}
+ label:first-child{flex-basis:72%}
+ select{padding-inline:6px;font-size:13px}
+ #clear{order:-1}
+ label:first-child{order:-2}
+ #matrix th,#matrix td{padding:8px 5px;font-size:11px}
+ #matrix td:first-child,#matrix th:first-child{padding-left:9px}
+ #matrix button{font-size:12px}
+ #matrix th{letter-spacing:.01em}
+ .tabs button{padding-inline:7px}
+ .controls button{padding:8px}
+ header>div{gap:4px}
+}
+</style>
+</head>
+<body>
+<header><div><div class="brand">CEVA Toolkit</div><span>v0.1 &nbsp;/&nbsp; Sparrow2</span></div></header>
+<main>
+<h1>Instruction reference</h1>
+<p class="quiet" id="stats"></p>
+<div class="controls">
+<label>Find an instruction<input type="search" id="q" placeholder="Mnemonic, encoder or cells, e.g. D6A8" autocomplete="off"></label>
+<label>Unit<select id="unit"><option value="">All units</option></select></label>
+<label>Simulation<select id="model"><option value="">All states</option></select></label>
+<label>Assembly<select id="assembler"><option value="">Any</option><option>OpenOFDM</option><option>E420Z</option></select></label>
+<button id="clear">Reset</button>
+</div>
+<div class="key"><span id="summary" aria-live="polite"></span><span>O = OpenOFDM &nbsp;·&nbsp; E = E420Z &nbsp;·&nbsp; Timing uses strict model distances.</span></div>
+<div class="grid">
+<div class="panel" id="matrix" aria-label="Instruction list">
+<table aria-label="Coverage by mnemonic"><thead><tr><th>Instruction</th><th>Asm</th><th>Dec</th><th>Simulator</th><th>Timing</th></tr></thead>
+<tbody id="rows"></tbody></table>
+</div>
+<article class="panel" id="article"></article>
+</div>
+<details><summary>What does coverage mean?</summary>
+<p>A row groups one qualified mnemonic, including multiple operand forms. An assembler or decoder badge means at least one sample passed for that backend. Assembly uses literal encoder calls for OpenOFDM and byte-exact text round trips for E420Z.</p>
+<p>Accepted means the OpenOFDM interpreter consumed all sampled forms in isolation. Partial means some dispatches failed. Unsupported indicates no usable sample. Stub means the interpreter skips an operation. These tests cannot establish arithmetic correctness, packet legality or hardware behavior.</p>
+<p>Timing shows selected producer and consumer rules. A dash means no output timing was recorded by the probe. It implies no particular distance. The two backends and public tables may share assumptions.</p>
+</details>
+</main>
+<footer><span>Public sources · Offline reference · Credits include toolya — <a href="https://toolya.dev">https://toolya.dev</a></span><span id="refs"></span></footer>
+<script id="isa" type="application/json">__CATALOG__</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const {records, revisions} = JSON.parse($("isa").textContent);
+const esc = s => String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
+const link = (text,url) => '<a href="'+esc(url)+'" rel="noopener noreferrer" target="_blank">'+esc(text)+'</a>';
+const code = text => '<code>'+esc(text)+'</code>';
+const quiet = text => '<p class="quiet">'+esc(text)+'</p>';
+const title = text => '<h3>'+esc(text)+'</h3>';
+const pair = (name,content) => '<div class="row"><b class="hex">'+esc(name)+'</b>'+content+'</div>';
+const state = s => '<b class="status '+esc(s)+'">'+esc(s)+'</b>';
+const letters = s => [s.includes("OpenOFDM")?"O":"",s.includes("E420Z")?"E":""].filter(Boolean).join("·")||"—";
+const sum = key => records.reduce((a,r)=>a+r[key].length,0);
+const table = (heads, rows) => '<div class="scroll"><table><thead><tr>'+heads.map(h=>'<th>'+esc(h)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+const tabs = ["Examples","Timing","Bit layouts","Sources"];
+let tab = 0, chosen = location.hash.slice(1).toLowerCase() || "va.vmpyxp";
+$("stats").textContent = records.length+" mnemonic groups  ·  "+sum("examples")+" sample forms  ·  "+sum("layouts")+" bit layouts  ·  "+sum("fixed")+" fixed encodings";
+$("refs").innerHTML=Object.entries(revisions).map(([repo,rev])=>link(repo.split("/")[0]+" "+rev.slice(0,7),"https://github.com/"+repo+"/tree/"+rev)).join(" &nbsp; ");
+for(const [id,field] of [["unit","unit"],["model","simulation"]]){
+  const options=[...new Set(records.map(r=>r[field]))].sort();
+  for(const val of options) $(id).add(new Option(val,val));
+}
+function samples(e){
+ let out=quiet("Synthetic examples use 16-bit cells in execution order. Simulator acceptance only checks dispatch. Verify results separately.");
+ for(const x of e.examples){
+   out+='<section class="example">'+pair(x.cells,state(x.model));
+   if(x.encoder) out+='<div class="sample"><div class="eyebrow">OpenOFDM encoder</div>'+code(x.encoder)+'</div>';
+   if(x.text) out+='<div class="sample"><div class="eyebrow">E420Z '+(x.text_roundtrip?"· exact round trip":"· decode only")+'</div>'+code(x.text)+'</div>';
+   out+=quiet("OpenOFDM listing")+code(x.openofdm);
+   if(!x.openofdm_match) out+='<p class="warning">The two decoders disagree about the operation.</p>';
+   if(x.caveat) out+='<p class="warning">'+esc(x.caveat)+'</p>';
+   for(const [field,label] of [["reads","Reads"],["writes","Writes"]]){
+     const data=Object.entries(x[field]||{}).map(([r,t])=>r+" ("+t+")");
+     if(data.length) out+=quiet(label+"  "+data.join(", "));
+   }
+   out+='</section>';
+ }
+ if(e.vps0_shifts){
+   out+=title("vps0 scaling")+quiet("The model uses arithmetic right shifts. The default strict check rejects blank modes.");
+   out+=table(["vps0","Right shift"],Object.entries(e.vps0_shifts).map(([k,v])=>[code(k),code(v??"—")]));
+ }
+ if(e.field_codes) out+=title("Mode selectors")+table(["Field","High byte"],Object.entries(e.field_codes).map(([k,v])=>[code(k),code(v)]));
+ return out;
+}
+function timings(e){
+ const rows=[];
+ for(const [p,dist] of Object.entries(e.distances)) for(const [c,d] of Object.entries(dist)) rows.push([code(p),code(c),code(d)]);
+ let out=quiet("Distance 1 allows a read in the next issue packet. Each row uses the strict simulator rule for the listed classes. A producer can require different spacing for different readers.");
+ if(rows.length) out+=table(["Producer","Consumer","Packets"],rows);
+ else out+='<p class="caveat">No tracked output class in these samples. Do not infer zero latency.</p>';
+ if(e.timing_note) out+='<p class="caveat">'+esc(e.timing_note)+' '+link("Timing evidence",e.sources["OpenDJI timing"])+'</p>';
+ return out+title("Scope")+quiet("The scoreboard only observes selected register accesses. Check loop tails, memory dependencies, mode changes and bundle restrictions independently. No hardware timing was measured here.");
+}
+function layouts(e){
+ let out=quiet("For each cell, AND with the mask to recover the fixed bits. Operand indices and cell positions start at zero. Masks alone cannot validate a packet.");
+ for(const x of e.layouts){
+   out+='<section class="layout">'+pair(x.name,'<span>variant '+x.variant+'</span>')+code(x.pattern)+quiet("Fixed bits and mask")+code(x.fixed+"  /  "+x.mask);
+   const rows=Object.entries(x.fields).map(([key,items])=>[code(key+(x.signed.includes(key)?" signed":"")),code(items.map(([src,c,b,inv])=>src+"→"+(inv?"!":"")+"c"+c+"."+b).join("  "))]);
+   out+=table(["Input","Bit → cell.bit"],rows);
+   if(Object.keys(x.same).length) out+=quiet("Equal operands  "+JSON.stringify(x.same));
+   if(Object.keys(x.categories).length) out+=quiet("Categories")+code(JSON.stringify(x.categories));
+   if(x.opendji_row) out+=link("OpenDJI layout row "+x.opendji_row,e.sources["OpenDJI forms"]+"#L"+x.opendji_row);
+   out+='</section>';
+ }
+ if(!e.layouts.length) out+='<p class="caveat">No E420Z parameterized layout here. See Examples for cells and Sources for encoder formulas.</p>';
+ if(e.fixed.length) out+=title("Fixed examples")+table(["Instruction","Cells","Table row"],e.fixed.map(x=>[code(x.text),code(x.cells),link(x.opendji_row,e.sources["OpenDJI fixed"]+"#L"+x.opendji_row)]));
+ return out;
+}
+function sources(e){
+ let out=quiet("References point to pinned public revisions. Following a link opens GitHub. All other features work offline.");
+ if(Object.keys(e.encoders).length) out+=title("OpenOFDM formulas")+table(["Function","Parameters"],Object.entries(e.encoders).map(([k,v])=>[link(k,v.source),code(v.parameters.join(", "))]));
+ return out+title("Related evidence")+"<ul>"+Object.entries(e.sources).map(([k,v])=>"<li>"+link(k,v)+"</li>").join("")+"</ul>";
+}
+function details(e){
+ if(!e){
+  $("article").innerHTML="<h2>No matches</h2>"+quiet("Try a shorter query or reset the filters.");
+  return;
+ }
+ const buttons=tabs.map((t,i)=>'<button aria-pressed="'+(tab===i)+'" data-tab="'+i+'">'+t+'</button>').join("");
+ $("article").innerHTML='<div class="row"><h2>'+esc(e.mnemonic)+'</h2><span>'+esc(e.unit)+'</span></div><p>'+esc(e.effect)+'</p><div class="tabs">'+buttons+'</div>'+[samples,timings,layouts,sources][tab](e);
+ for(const btn of $("article").querySelectorAll("[data-tab]")) btn.onclick=()=>{
+   tab=Number(btn.dataset.tab); details(e);
+   $("article").querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+ };
+}
+function refresh(reveal=false){
+ const query=$("q").value.toLowerCase().replace(/\b0x(?=[a-f\d]{4}\b)/g,"").trim().split(/\s+/);
+ const result=records.filter(e=>{
+   if($("unit").value && e.unit!==$("unit").value) return false;
+   if($("model").value && e.simulation!==$("model").value) return false;
+   if(!e.assembly.includes($("assembler").value)) return false;
+   const hay=[e.mnemonic,e.effect,e.unit,e.simulation,e.assembly,e.decoding,...e.aliases,
+     ...e.examples.flatMap(x=>[x.encoder,x.text,x.openofdm,x.cells]),
+     ...e.layouts.flatMap(x=>[x.pattern,x.fixed]),...e.fixed.flatMap(x=>[x.text,x.cells])].join(" ").toLowerCase();
+   return query.every(q=>hay.includes(q));
+ });
+ const current=result.find(e=>e.id===chosen)||result[0];
+ chosen=current?.id||"";
+ $("summary").textContent=result.length+" of "+records.length+" groups";
+ $("rows").innerHTML=result.map(e=>'<tr class="'+(e===current?"selected":"")+'"><td><button aria-pressed="'+(e===current)+'">'+esc(e.mnemonic)+'</button></td><td>'+letters(e.assembly)+'</td><td>'+letters(e.decoding)+'</td><td>'+state(e.simulation)+'</td><td>'+(e.timing==="model"?"model":"—")+'</td></tr>').join("");
+ [...$("rows").children].forEach((tr,i)=>{
+   tr.onclick=()=>{
+     chosen=result[i].id;
+     location.hash=chosen;
+     refresh();
+     $("rows").querySelector(".selected button").focus({preventScroll:true});
+     if($("article").getBoundingClientRect().top<0) $("article").scrollIntoView({block:"start"});
+   };
+ });
+ if(reveal&&current){
+   const tr=$("rows").querySelector(".selected");
+   $("matrix").scrollTop=tr.offsetTop-$("matrix").clientHeight/2;
+ }
+ details(current);
+}
+for(const control of ["q","model","unit","assembler"]) $(control).oninput=()=>refresh(true);
+window.addEventListener("hashchange",()=>{
+ const id=location.hash.slice(1).toLowerCase();
+ if(id===chosen||!records.some(e=>e.id===id)) return;
+ chosen=id;
+ for(const control of ["q","model","unit","assembler"]) $(control).value="";
+ refresh(true);
+});
+$("clear").onclick=()=>{
+ for(const control of ["q","model","unit","assembler"]) $(control).value="";
+ refresh(true);
+ $("q").focus();
+};
+refresh(true);
+</script>
+</body>
+</html>

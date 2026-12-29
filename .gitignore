@@ -1,0 +1,36 @@
+# Build and interpreter outputs
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.venv*/
+out/
+*.tmp
+*.log
+.env*
+# Programs, dumps, study databases, captures and generated private reports
+*.bin
+*.img
+*.elf
+*.hex
+*.raw
+*.iq
+*.pcap*
+*.sqlite*
+*.db
+*.zip
+*.xz
+*.pem
+*.key
+*.dump
+**/private*/
+**/out_doc/
+**/stock-scan/
+**/instruction-atlas/
+**/dsp_bllk*
+**/trace.json
+**/index.html
+**/contexts.csv
+**/packet_review.csv

@@ -1,0 +1,231 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Issue profile · CEVA Toolkit</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#132b37;--muted:#526876;--rule:#d8e2e6;--teal:#006a61;--bg:#f4f7f8;--rust:#a83a21;--mono:Consolas,ui-monospace,monospace}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,footer,header>div{max-width:1500px;margin:auto;padding:18px clamp(12px,3vw,50px)}
+header{background:var(--ink);color:white}
+header>div,.bar,nav,.controls,.cards,.node{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header b,.tag{font:700 12px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+header b{color:#8eebcc}
+h1{font-size:clamp(22px,2.8vw,29px);margin:2px 0 0;line-height:1.2}
+h2{font-size:17px;letter-spacing:-.02em;margin:0}h3{font-size:14px;margin:20px 0 6px}
+p{margin:7px 0}small,.quiet,footer{color:var(--muted);font-size:12px}
+code{font:13px/1.5 var(--mono);overflow-wrap:anywhere}
+section,aside,details{min-width:0;background:white;border:1px solid var(--rule);border-radius:10px;margin-bottom:14px;padding:16px}
+.cards{align-items:stretch;gap:0;border-bottom:1px solid var(--rule);padding:0 0 12px;margin-bottom:13px}
+.metric{flex:1 0 auto;padding:0 16px 4px 0}
+.metric b{display:block;font:600 25px/1.3 var(--mono);letter-spacing:-.04em}
+.bad{color:var(--rust)}.good{color:var(--teal)}
+input,button,select{font:inherit;color:inherit;background:white;border:1px solid #b8c9cf;border-radius:6px;padding:6px 10px;max-width:100%}
+button,select,summary{cursor:pointer}button:hover:not(:disabled),.picked{background:#e6f6f2;border-color:var(--teal)}
+:focus-visible{outline:3px solid #d28a17;outline-offset:1px}button:disabled{opacity:.4;cursor:default}
+#units{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#units button{flex:1 1 100px;text-align:left;min-width:96px;padding:8px 10px}
+.track{border-radius:6px;height:6px;margin:6px 0;background:#ebf0f2;overflow:hidden}
+.track div{height:100%;background:var(--color)}
+.controls{justify-content:flex-start;font-size:13px}
+input[type=search]{flex:1 1 180px;min-width:120px}
+.workspace{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(340px,1fr);gap:14px;align-items:start}
+.scroll{overflow:auto;max-height:70vh;margin:10px 0 0}
+table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font:12px var(--mono)}
+th,td{padding:4px;border-bottom:1px solid #edf2f3}
+th{position:sticky;top:0;background:var(--bg);color:var(--muted);padding-block:8px;z-index:1}
+th.lane{text-align:center}
+tbody tr{cursor:pointer}tbody tr:hover{background:#f2f8fa}
+tr.selected{background:#def3ee;box-shadow:inset 3px 0 var(--teal)}
+td:first-child button{border:0;background:none;font:inherit;color:var(--teal);padding:4px 6px}
+.lane{min-width:28px;width:5%;text-align:center}
+.cell{display:block;border-radius:3px;color:white;font:bold 11px/19px var(--mono);height:19px}
+nav{margin-top:12px}nav button{font-size:13px}
+aside{position:sticky;top:10px}
+.op{border-left:3px solid var(--color);background:var(--bg);padding:8px 10px;margin-top:8px}
+.op code{display:block;white-space:pre-wrap}
+.flag{padding:7px 10px;border-radius:5px;background:#fff2e6;margin:8px 0;color:#893412}
+.node{padding:8px;background:var(--ink);color:white;text-align:center;justify-content:center;border-radius:6px;margin:8px 0}
+.links{max-height:172px;overflow:auto}
+.link{display:grid;grid-template-columns:1fr 1fr 1.5fr;text-align:left;width:100%;padding:6px;gap:6px;align-items:center;border:0;border-bottom:1px solid var(--rule);border-radius:0;font:12px var(--mono)}
+.link b{text-align:right}
+#jump{display:flex;gap:4px}#index{width:90px}
+summary{font-weight:600}details p{max-width:97ch}
+footer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:0}
+@media(max-width:920px){.workspace{grid-template-columns:1fr}.scroll{max-height:42vh}aside{position:static}section,aside{padding:12px}.metric{flex-basis:33%}.metric b{font-size:21px}}
+</style>
+<header><div><div><b>CEVA Toolkit</b><h1>Packet issue profile</h1></div><span>Offline analysis · Strict timing model</span></div></header>
+<main>
+<noscript>Enable JavaScript to explore the embedded trace.</noscript>
+<section>
+  <div class="cards" id="summary"></div>
+  <div class="bar"><h2>Unit occupancy</h2><span class="quiet">Busy packets / all packets · Select a unit to filter</span></div>
+  <div id="units"></div>
+  <p id="bound" class="quiet"></p>
+</section>
+<div class="workspace">
+  <section id="timeline">
+    <div class="bar"><h2>Issue timeline</h2><span class="quiet" id="unitLabel"></span></div>
+    <p class="quiet">Read down in issue order. Each column is one unit. Numbers show concurrent slots on that unit.</p>
+    <div class="controls">
+      <input type="search" id="find" aria-label="Filter packets" placeholder="PC, instruction or register">
+      <select id="focus" aria-label="Focus on packet type"></select>
+      <button id="clear">Clear</button>
+    </div>
+    <div class="scroll" id="scroll">
+      <table aria-label="Packet timeline"><thead id="cols"></thead><tbody id="body"></tbody></table>
+      <p id="empty" hidden>No packets match these filters.</p>
+    </div>
+    <nav aria-label="Timeline pages"><button id="prev">← Previous</button><span id="range" aria-live="polite"></span><button id="next">Next →</button></nav>
+  </section>
+  <aside id="inspector">
+    <div class="bar"><h2>Packet inspector</h2><form id="jump"><input type="number" min="0" id="index" aria-label="Packet number" required><button>Go</button></form></div>
+    <div id="details"></div>
+  </aside>
+</div>
+<details><summary>How to read the model</summary>
+  <p>Packet indices start at zero. Repeated PCs are separate issues. Results describe the supplied order. A linear disassembly includes paths that may never execute. A trace includes only the path it took.</p>
+  <p>RAW links join a writer to a reader. Their distance is the number of packets between issue indices. Red means the gap falls below the simulator minimum. WAR and WAW links preserve the order of reads and overwrites. The highlighted chain is one longest weighted path through these links. The inspector shows actual gap / required gap.</p>
+  <p>The unit floor assumes one operation per named execution unit per packet. The dependency floor keeps existing packets together, preserves register order and ignores resource contention. These estimates use different assumptions. Neither predicts elapsed time.</p>
+  <p>An unmodeled slot interrupts dependency tracking for the packet. Control flow, memory aliases, effective lane values and most mode effects are outside this analysis. The reviewer filters highlight individual cuts with slack on modeled register edges. Verify each edit in the assembler, simulator and reference tests. Savings cannot be added together.</p>
+</details>
+</main>
+<footer><span>CEVA Toolkit · Offline issue analysis</span><span>toolya — https://toolya.dev</span></footer>
+<script type="application/json" id="report">__PROFILE_DATA__</script>
+<script>
+"use strict";
+const R=JSON.parse(document.getElementById("report").textContent);
+const rows=R.packets, n=rows.length, S=R.summary, $=id=>document.getElementById(id);
+const fmt=x=>x.toLocaleString("en-US"), pc=x=>"0x"+x.toString(16).toUpperCase().padStart(6,"0");
+const colors={VA:"#2856a1",VB:"#00786a",LS0:"#996111",LS1:"#b85119",SC:"#76519d",S:"#934875",M0:"#4e6283",M1:"#51468b",SQ:"#34586b",CMP:"#74553a",NOP:"#7a8d96","?":"#b2392c"};
+const lanes=Object.keys(R.units), pageSize=32;
+const incoming=new Map(),outgoing=new Map(),hazards=new Map(),chain=new Set(R.critical_path);
+function put(map,key,val){if(!map.has(key)) map.set(key,[]);map.get(key).push(val)}
+for(const e of R.edges){put(incoming,e.to,e);put(outgoing,e.from,e)}
+for(const h of R.hazards) put(hazards,h.packet,h);
+function el(parent,tag,text,cls=""){
+  const node=document.createElement(tag);node.className=cls;
+  if(text!==undefined)node.textContent=text;
+  parent.append(node);return node;
+}
+const modes=new Map([
+  ["All packets",null],["Hazards",new Set(hazards.keys())],["Critical chain",chain],
+  ["Unmodeled",new Set(rows.flatMap((r,i)=>r.slots.some(s=>!s.modeled)?[i]:[]))],
+  ["NOPs with slack",new Set(R.opportunities.nop_slack)],["VA + VB leads",new Set(R.opportunities.va_vb_pairs)]
+]);
+for(const [name,ids] of modes){
+  const opt=el($("focus"),"option",name+" · "+fmt(ids?ids.size:n));opt.value=name;
+}
+let unit="",matches=[],page=0;
+for(const [k,v] of [["Packets",n],["Unique PCs",S.distinct_pcs],["Slots",S.slots],["NOP packets",S.nop_packets],["Unmodeled slots",S.unmodeled],["Hazards",S.hazards]]){
+  const card=el($("summary"),"div",undefined,"metric");
+  el(card,"span",k,"quiet");el(card,"b",fmt(v),v&&["Hazards","Unmodeled slots"].includes(k)?"bad":"");
+}
+for(const u of lanes){
+  const b=el($("units"),"button"), val=R.units[u], pct=(100*val.busy/n).toFixed(1)+"%";
+  b.dataset.unit=u;b.style.setProperty("--color",colors[u]);
+  const top=el(b,"div",undefined,"bar");el(top,"b",u);el(top,"code",pct);
+  el(el(b,"div",undefined,"track"),"div").style.width=pct;
+  el(b,"small",fmt(val.busy)+" busy · "+fmt(val.slots)+" slots");
+  b.onclick=()=>{unit=unit===u?"":u;filter()};
+}
+$("bound").textContent="Unit floor "+fmt(S.unit_bound)+" packets · Dependency floor "+fmt(S.dependency_bound)+" packets · See model assumptions below.";
+const head=el($("cols"),"tr");for(const name of ["Issue","PC",...lanes,"Operations"])el(head,"th",name,lanes.includes(name)?"lane":"");
+const searchable=rows.map(r=>(pc(r.pc)+" "+r.pc.toString(16)+" 0x"+r.pc.toString(16)+" "+r.slots.map(s=>s.text).join(" ")).toLowerCase());
+function filter(){
+  const ids=modes.get($("focus").value),q=$("find").value.trim().toLowerCase();
+  matches=[];
+  rows.forEach((r,i)=>{
+    if((!ids||ids.has(i))&&(!unit||r.slots.some(s=>s.unit===unit))&&searchable[i].includes(q))matches.push(i);
+  });
+  for(const b of $("units").children){
+    const on=b.dataset.unit===unit;b.classList.toggle("picked",on);b.setAttribute("aria-pressed",on);
+  }
+  $("unitLabel").textContent=unit?"Unit filter · "+unit:"All units";
+  page=0;draw(matches[0]??-1);
+}
+function draw(i){
+  const start=page*pageSize, items=matches.slice(start,start+pageSize);
+  $("body").replaceChildren();$("scroll").scrollTop=0;
+  for(const id of items){
+    const row=rows[id],tr=el($("body"),"tr");tr.dataset.id=id;
+    tr.onclick=()=>select(id);
+    const btn=el(el(tr,"td"),"button","#"+id);
+    if(hazards.has(id)){btn.style.color="var(--rust)";btn.textContent+=" !"}
+    el(tr,"td",pc(row.pc));
+    for(const u of lanes){
+      const cell=el(tr,"td",undefined,"lane"),slots=row.slots.filter(s=>s.unit===u);
+      if(!slots.length)continue;
+      const box=el(cell,"span",slots.length>1?slots.length:"","cell");
+      box.style.background=colors[u];box.title=slots.map(s=>s.text).join("\n");
+      box.setAttribute("aria-label",box.title);
+    }
+    const names=el(tr,"td",row.slots.map(s=>s.op.split(".").pop()).join(" · "));
+    names.title=row.slots.map(s=>s.text).join("\n");
+  }
+  $("prev").disabled=!page;$("next").disabled=start+pageSize>=matches.length;
+  $("empty").hidden=!!matches.length;
+  $("range").textContent=items.length?fmt(start+1)+"–"+fmt(start+items.length)+" of "+fmt(matches.length):"0 packets";
+  select(i);
+}
+function reset(){unit="";$("find").value="";$("focus").selectedIndex=0}
+function go(id){
+  let pos=matches.indexOf(id);
+  if(pos<0){reset();filter();pos=id}
+  page=Math.floor(pos/pageSize);draw(id);
+  const hit=$("body").querySelector(".selected");
+  if(hit)$("scroll").scrollTop=hit.offsetTop-$("body").offsetTop;
+}
+function links(parent,list,before){
+  const wrap=el(parent,"div",undefined,"links");
+  if(!list.length)el(wrap,"small","No modeled links");
+  let count=0;
+  function more(){
+    const end=Math.min(count+50,list.length);
+    while(count<end){
+      const e=list[count++], id=before?e.from:e.to;
+      const b=el(wrap,"button",undefined,"link");b.onclick=()=>go(id);
+      el(b,"span",before?"#"+id+" →":"→ #"+id);
+      el(b,"span",e.kind+" "+e.reg);
+      el(b,"b",e.distance+" / "+e.required,e.distance<e.required?"bad":"good");
+      b.title=pc(rows[id].pc)+" · "+rows[id].slots.map(s=>s.op).join(" + ");
+    }
+    if(count<list.length){const b=el(wrap,"button","More links");b.onclick=()=>{b.remove();more()}}
+  }
+  more();
+}
+function select(id){
+  for(const tr of $("body").children)tr.classList.toggle("selected",Number(tr.dataset.id)===id);
+  const pane=$("details");pane.replaceChildren();
+  $("index").value=id<0?"":id;
+  if(id<0){el(pane,"p","Select a packet in the timeline.","quiet");return}
+  const row=rows[id];
+  el(pane,"p",pc(row.pc)+" · "+(chain.has(id)?"Critical chain · ":"")+"Earliest modeled issue #"+row.earliest,"quiet");
+  for(const h of hazards.get(id)||[])el(pane,"p",h.kind+" · "+h.detail,"flag");
+  if(modes.get("NOPs with slack").has(id))el(pane,"p","Review this NOP. No tight modeled edge crosses it.","good");
+  if(modes.get("VA + VB leads").has(id))el(pane,"p","Review pairing with #"+(id+1)+". Bundle legality is untested.","good");
+  if(row.slots.some(s=>!s.modeled))el(pane,"p","Incomplete semantics. Dependency tracking resets here.","flag");
+  for(const s of row.slots){
+    const op=el(pane,"div",undefined,"op");op.style.setProperty("--color",colors[s.unit]);
+    el(op,"code",s.text.trim());
+    if(s.modeled)el(op,"small","Read "+(s.reads.join(", ")||"–")+"  ·  Write "+(s.writes.join(", ")||"–"));
+  }
+  const live=Object.entries(row.last_use).map(([name,end])=>name+" to #"+end+" (+"+(end-id)+")");
+  if(live.length)el(pane,"p","Last observed reads · "+live.join(", "),"quiet");
+  el(pane,"h3","Register dependencies");
+  el(pane,"p","Select a link to follow it. Values show actual / required issue gap.","quiet");
+  links(pane,incoming.get(id)||[],true);
+  el(pane,"div","↓  #"+id+" · "+pc(row.pc)+"  ↓","node");
+  links(pane,outgoing.get(id)||[],false);
+}
+$("prev").onclick=()=>{page--;draw(matches[page*pageSize])};
+$("next").onclick=()=>{page++;draw(matches[page*pageSize])};
+$("clear").onclick=()=>{reset();filter()};
+$("index").max=n-1;
+$("jump").onsubmit=e=>{e.preventDefault();const i=Number($("index").value);if(Number.isInteger(i)&&i>=0&&i<n)go(i)};
+$("find").oninput=filter;$("focus").onchange=filter;filter();
+</script>
+</html>
