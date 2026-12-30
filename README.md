@@ -1,17 +1,17 @@
-# CEVA Toolkit
+# XC DSP Toolbox
 
-[![Offline conformance](https://github.com/MangoLambda/ceva-toolkit/actions/workflows/check.yml/badge.svg)](https://github.com/MangoLambda/ceva-toolkit/actions/workflows/check.yml)
+[![Offline conformance](https://github.com/MangoLambda/xc-dsp-toolbox/actions/workflows/check.yml/badge.svg)](https://github.com/MangoLambda/xc-dsp-toolbox/actions/workflows/check.yml)
 [![License](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue)](LICENSE)
 
-Write, assemble, test and profile DSP kernels for the **Sparrow2 CEVA-XC** processor using Python 3.10 or later. The checkout includes the source of the assembler, disassembler, simulator and synthetic FM benchmark. Run the included jobs offline with no device, vendor SDK, firmware or Python runtime dependencies beyond the standard library.
+XC DSP Toolbox is an independent community project. Use it to write, assemble, test and profile DSP kernels for the **Sparrow2 CEVA-XC** processor using Python 3.10 or later. The checkout includes the source of the assembler, disassembler, simulator and synthetic FM benchmark. Run the included jobs offline with no device, vendor SDK, firmware or Python runtime dependencies beyond the standard library.
 
 **[Instruction reference](docs/isa.md)** · **[Optimization walkthrough](docs/profiling.md)** · **[N3 instruction atlas](findings/n3/README.md)** · **[FM results](findings/fm/README.md)** · **[Contribute](CONTRIBUTING.md)**
 
 ## Try a parallel packet
 
 ```sh
-git clone https://github.com/MangoLambda/ceva-toolkit.git
-cd ceva-toolkit
+git clone https://github.com/MangoLambda/xc-dsp-toolbox.git
+cd xc-dsp-toolbox
 python -m ceva_toolkit verify examples/iq_serial.s examples/iq.s --input examples/iq.json
 python -m ceva_toolkit profile examples/iq.s --input examples/iq.json --html iq.html
 ```
@@ -28,7 +28,7 @@ Open `iq.html` locally. Select the middle packet to inspect its VA multiply and 
 
 ## Compare predicted and observed arithmetic
 
-Open the [evidence dashboard](docs/evidence.html) locally or [download the example database and dashboard](https://github.com/MangoLambda/ceva-toolkit/releases/tag/v0.2.0). The example contains **60 simulations, 76 published result blocks and zero new hardware observations**.
+Open the [evidence dashboard](docs/evidence.html) locally or [download the example database and dashboard](https://github.com/MangoLambda/xc-dsp-toolbox/releases/tag/v0.2.0). The example contains **60 simulations, 76 published result blocks and zero new hardware observations**.
 
 ```sh
 python -m ceva_toolkit hardware plan

@@ -18,7 +18,7 @@ bench = ["pyserial>=3.5,<4"]
 ceva = "ceva_toolkit.cli:main"
 
 [project.urls]
-Source = "https://github.com/MangoLambda/ceva-toolkit"
+Source = "https://github.com/MangoLambda/xc-dsp-toolbox"
 
 [tool.setuptools]
 packages = ["ceva_toolkit", "ceva_toolkit._vendor"]
