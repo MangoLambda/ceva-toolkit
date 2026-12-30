@@ -7,6 +7,10 @@ XC DSP Toolbox is an independent community project. Use it to write, assemble, t
 
 **[Instruction reference](docs/isa.md)** · **[Optimization walkthrough](docs/profiling.md)** · **[N3 instruction atlas](findings/n3/README.md)** · **[FM results](findings/fm/README.md)** · **[Contribute](CONTRIBUTING.md)**
 
+## N3 receiver research
+
+[Replay 590 filtered hardware trials](findings/n3/RECEIVER.md) for IQ power, conjugate products, vector sums, memory transfers and conditional execution. The [coverage table](findings/n3/hardware-coverage.csv) separates standalone and joint packet measurements for 3,156 encodings. Run `python -B scripts/check_n3_receiver.py` offline.
+
 ## Try a parallel packet
 
 ```sh
