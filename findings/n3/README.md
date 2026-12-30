@@ -1,5 +1,7 @@
 # N3 instruction atlas
 
+The [N3 hardware screen](HARDWARE-SCREEN.md) reports 800 exact standalone samples from this atlas. The [validation procedure](VALIDATION.md) tracks the full firmware inventory, packet contexts, unresolved effects and hardware evidence. The static counts below remain the original baseline. Run `python -B scripts/check_n3_screen.py` from the repository root to check the filtered examples.
+
 Open [the public atlas](../../docs/atlas.html) from a local checkout. This single file works offline. It includes searchable patterns, packet addresses, confidence, hypotheses, rationale, cross-profile hints and filtered CSV export. Research input is N3 01.00.0900. [Summary](summary.json) identifies the exact input by SHA-256.
 
 | Group | Distinct forms | Static occurrences |
