@@ -1,0 +1,290 @@
+{
+  "frame-context": {
+    "access_sites": 2398,
+    "layouts": {
+      "attached": 1495,
+      "bare": 423,
+      "inline": 480
+    },
+    "offsets_per_key": {
+      "1": 1387,
+      "2": 215,
+      "3": 42,
+      "4": 6,
+      "5": 3
+    },
+    "same_packet_restore": 6,
+    "scale": {
+      "1": {
+        "below_bound": 1932,
+        "exact_minimum": 0
+      },
+      "16": {
+        "below_bound": 0,
+        "exact_minimum": 0
+      },
+      "2": {
+        "below_bound": 1782,
+        "exact_minimum": 1
+      },
+      "4": {
+        "below_bound": 1438,
+        "exact_minimum": 4
+      },
+      "7": {
+        "below_bound": 489,
+        "exact_minimum": 4
+      },
+      "8": {
+        "below_bound": 0,
+        "exact_minimum": 38
+      },
+      "9": {
+        "below_bound": 0,
+        "exact_minimum": 0
+      }
+    },
+    "setup_keys": 34,
+    "setups": 320,
+    "transfer_keys": 1653,
+    "with_access": 124
+  },
+  "frame-updates": {
+    "groups": 1165,
+    "local_order": {
+      "load then load": 21,
+      "load then store": 5,
+      "store then load": 492,
+      "store then store": 76
+    },
+    "local_repeated": 594,
+    "middle_keys_with_evidence": 28,
+    "pair_types": {
+      "index arithmetic": 44,
+      "possible vector store +64": 6,
+      "unresolved": 43,
+      "vector load +64": 21
+    },
+    "positions": {
+      "0": 0,
+      "1": 6,
+      "10": 3,
+      "11": 5,
+      "2": 8,
+      "3": 1,
+      "4": 2,
+      "5": 5,
+      "6": 2,
+      "7": 6,
+      "8": 3,
+      "9": 44
+    },
+    "scalar_pairs": 114,
+    "with_middle_evidence": 48,
+    "without_intervening_control": 43
+  },
+  "live4001": {
+    "cumulative_scoped": 4314,
+    "matching_jobs": 5760,
+    "matching_words": 368640,
+    "new_distinct": 1158,
+    "pending_firmware": 14224,
+    "prior_scoped": 3156,
+    "scope": {
+      "isolated member": 880,
+      "standalone": 278
+    },
+    "verified_sessions": 96
+  },
+  "sequencer": {
+    "alternatives": {
+      "absolute": {
+        "half": 186,
+        "predicted": 2029,
+        "sites": 2029,
+        "swap_base": 437,
+        "twice": 454
+      },
+      "relative": {
+        "half": 284,
+        "predicted": 1618,
+        "sites": 1618,
+        "swap_base": 1335,
+        "twice": 597
+      }
+    },
+    "call_entries": 352,
+    "calls_with_exit": 1998,
+    "delay_packets": 4293,
+    "entries_with_exit": 350,
+    "keys": 1620,
+    "kinds": {
+      "branch": 1645,
+      "call": 2002,
+      "indirect branch": 8,
+      "indirect call": 4,
+      "repeat endpoint": 146,
+      "return": 373
+    },
+    "markers": 60,
+    "models": [
+      {
+        "calls": 1095,
+        "entries": 144,
+        "level": 0,
+        "strict": false
+      },
+      {
+        "calls": 1261,
+        "entries": 153,
+        "level": 1,
+        "strict": false
+      },
+      {
+        "calls": 2001,
+        "entries": 351,
+        "level": 2,
+        "strict": false
+      },
+      {
+        "calls": 2001,
+        "entries": 351,
+        "level": 3,
+        "strict": false
+      },
+      {
+        "calls": 1068,
+        "entries": 133,
+        "level": 0,
+        "strict": true
+      },
+      {
+        "calls": 1261,
+        "entries": 153,
+        "level": 1,
+        "strict": true
+      },
+      {
+        "calls": 1998,
+        "entries": 350,
+        "level": 2,
+        "strict": true
+      },
+      {
+        "calls": 1998,
+        "entries": 350,
+        "level": 3,
+        "strict": true
+      }
+    ],
+    "restore_matches_by_delay": {
+      "0": [
+        121,
+        0,
+        0,
+        0,
+        0,
+        3
+      ],
+      "1": [
+        0,
+        5,
+        0,
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        9,
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0,
+        0,
+        34,
+        0
+      ]
+    },
+    "sites": 4178
+  },
+  "sign-markers": {
+    "disagreements": {
+      "s4": 10,
+      "s5": 20,
+      "s6": 20,
+      "s7": 0,
+      "u4": 22,
+      "u5": 22,
+      "u6": 20,
+      "u7": 20
+    },
+    "distinct": 6,
+    "issues": 36,
+    "omissions": 36
+  },
+  "vector-operands": {
+    "directions": {
+      "load": 656,
+      "store candidate": 195
+    },
+    "disputed_keys": 39,
+    "disputed_sites": 44,
+    "encoder_checks": 540,
+    "immediate_load_sites": 477,
+    "keys": 306,
+    "matching_recipients": 29,
+    "sites": 851
+  },
+  "wide-slots": {
+    "body_modes": {
+      "long": 4886,
+      "none": 15635,
+      "packed": 2112,
+      "tail": 3453
+    },
+    "conflicts": {
+      "64": {
+        "next_slot": 0,
+        "scalar": 0
+      },
+      "72": {
+        "next_slot": 0,
+        "scalar": 0
+      },
+      "80": {
+        "next_slot": 0,
+        "scalar": 0
+      },
+      "84": {
+        "next_slot": 12,
+        "scalar": 9
+      },
+      "96": {
+        "next_slot": 13,
+        "scalar": 9
+      }
+    },
+    "frames": 10,
+    "groups": 61,
+    "keys": 112,
+    "literal_keys": 1200,
+    "literal_sites": 2170,
+    "matched_literal_fixtures": 187,
+    "old_differences": {
+      "-248": 6,
+      "8": 26
+    },
+    "reused": 22,
+    "sites": 154,
+    "slots": 23,
+    "with_extensions": {
+      "8": 32
+    }
+  }
+}

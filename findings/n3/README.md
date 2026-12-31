@@ -1,5 +1,7 @@
 # N3 instruction atlas
 
+[The 4,314-encoding snapshot](SNAPSHOT-4314.md) adds 1,158 measured forms and reports the control-flow, frame and vector studies separately. [Current hardware coverage](coverage-4314.csv) records the strongest evidence for each observed key.
+
 The [receiver study](RECEIVER.md) reports 3,156 measured encodings across the full inventory. It includes 590 offline replay cases and distinguishes isolated observations from packet-only measurements.
 
 The [N3 hardware screen](HARDWARE-SCREEN.md) reports 800 exact standalone samples from this atlas. The [validation procedure](VALIDATION.md) tracks the full firmware inventory, packet contexts, unresolved effects and hardware evidence. The static counts below remain the original baseline. Run `python -B scripts/check_n3_screen.py` from the repository root to check the filtered examples.

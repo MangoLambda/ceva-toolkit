@@ -9,6 +9,8 @@ XC DSP Toolbox is an independent community project. Use it to write, assemble, t
 
 ## N3 receiver research
 
+[The latest N3 findings](findings/n3/SNAPSHOT-4314.md) cover **4,314 encodings with hardware evidence**. Replay 285 product observations and 72 predicate trials, then check the proposed frame slots and vector pointer steps with `python -B scripts/check_n3_4314.py`.
+
 [Replay 590 filtered hardware trials](findings/n3/RECEIVER.md) for IQ power, conjugate products, vector sums, memory transfers and conditional execution. The [coverage table](findings/n3/hardware-coverage.csv) separates standalone and joint packet measurements for 3,156 encodings. Run `python -B scripts/check_n3_receiver.py` offline.
 
 ## Try a parallel packet
